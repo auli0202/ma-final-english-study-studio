@@ -696,6 +696,7 @@ html[data-vocab="hidden"] .vocab { display: none; }
 .reader-section-head .sec-count { font-size: 12px; font-weight: 700; color: var(--ink-2); }
 
 .qa-card {
+  position: relative;
   background: var(--bg-elev); border: 1px solid var(--border);
   border-radius: var(--radius-md); padding: 18px 22px; margin-bottom: 14px;
   box-shadow: var(--shadow-sm); scroll-margin-top: 130px;
@@ -712,20 +713,25 @@ html[data-vocab="hidden"] .vocab { display: none; }
 
 .qa-header {
   display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px;
+  padding-right: 170px;
 }
 .qa-num {
   padding: 2px 9px; border-radius: 7px; font-size: 12px; font-weight: 700;
   background: var(--primary); color: var(--primary-ink); flex-shrink: 0; margin-top: 2px;
 }
 .qa-title {
-  flex: 1; margin: 0; font-family: var(--reader-font); font-size: calc(var(--reader-size) * 1.03);
+  flex: 1; min-width: 0; margin: 0; font-family: var(--reader-font); font-size: calc(var(--reader-size) * 1.03);
   font-weight: 700; line-height: 1.42; color: var(--ink);
+  overflow-wrap: break-word;
 }
 .qa-subtag {
   display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 6px;
   font-size: 11px; font-weight: 700; background: var(--bg-soft); color: var(--ink-3);
 }
-.qa-tools { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.qa-tools {
+  position: absolute; top: 15px; right: 16px;
+  display: flex; align-items: center; gap: 3px; flex-shrink: 0;
+}
 .qa-tool-btn {
   width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent;
   color: var(--ink-3); font-size: 14px; display: inline-flex; align-items: center; justify-content: center;
@@ -1059,16 +1065,91 @@ mark.user-hl-pink { background: var(--hl-pink); color: inherit; border-radius: 3
   .search-trigger span, .search-trigger kbd { display: none; }
   .timer-pill { display: none; }
   .pill-btn { padding: 0 9px; height: 32px; font-size: 12px; }
+
+  .main-content { padding: 12px 10px 88px; }
+
+  .hero-card { padding: 20px 16px; border-radius: 16px; gap: 16px; }
   .hero-card h1 { font-size: 24px; }
-  .hero-card p { font-size: 13.5px; }
+  .hero-card p { font-size: 13.5px; margin-bottom: 14px; }
+  .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-actions .hero-btn-primary { grid-column: 1 / -1; text-align: center; }
+  .hero-actions .hero-btn-ghost { text-align: center; padding: 9px 10px; font-size: 12.5px; }
   .hero-stats { gap: 8px; }
   .stat-tile { padding: 11px 12px; }
   .stat-tile strong { font-size: 20px; }
+
+  .spot-card { padding: 14px 15px; }
   .wotd-word { font-size: 21px; }
   .continue-inner { flex-wrap: wrap; }
-  .card-grid { grid-template-columns: 1fr; }
+
+  .filter-bar .pill-group {
+    flex-wrap: nowrap; overflow-x: auto; width: 100%;
+    padding-bottom: 4px; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-bar .pill-group::-webkit-scrollbar { display: none; }
+  .chip-btn { white-space: nowrap; flex-shrink: 0; }
+  .card-grid { grid-template-columns: 1fr; gap: 12px; }
+
+  .reader-breadcrumb { font-size: 11.5px; margin-bottom: 10px; }
+  .chapter-header-card { padding: 16px 14px; border-radius: 14px; margin-bottom: 14px; }
+  .chapter-header-card h1 { font-size: 23px; line-height: 1.22; }
+  .ch-vocab-legend { font-size: 12px; margin-bottom: 12px; }
+  .ch-actions { gap: 6px; }
+  .ch-actions .btn-secondary { padding: 7px 11px; font-size: 12.5px; }
+
+  .section-tabs-bar {
+    margin: 0 -10px 14px; padding: 8px 10px; gap: 5px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .section-tabs-bar::-webkit-scrollbar { display: none; }
+  .sec-tab { padding: 6px 11px; font-size: 12px; }
+
+  .summary-card { padding: 16px 14px; border-radius: 14px; margin-bottom: 20px; }
+  .summary-card-head { margin-bottom: 12px; padding-bottom: 10px; }
   .summary-card-head h2 { font-size: 19px; }
-  .chapter-header-card h1 { font-size: 24px; }
+  .summary-illustration { margin-bottom: 14px; border-radius: 10px; }
+  .summary-illustration img { max-height: 220px; }
+
+  .reader-section { margin-bottom: 24px; }
+  .reader-section-head { padding: 9px 12px; margin-bottom: 11px; }
+  .reader-section-head h2 { font-size: 18px; }
+
+  /* Mobile Q&A Cards: FULL-WIDTH question + bottom touch action strip */
+  .qa-card {
+    padding: 14px 14px 11px; margin-bottom: 11px; border-radius: 12px;
+  }
+  .qa-header {
+    padding-right: 0; gap: 8px; margin-bottom: 9px; align-items: flex-start;
+  }
+  .qa-num { font-size: 11.5px; padding: 2px 7px; margin-top: 2px; }
+  .qa-title {
+    font-size: clamp(15px, calc(var(--reader-size) * 0.96), 21px);
+    line-height: 1.38;
+  }
+  .summary-prose, .qa-answer-body {
+    font-size: clamp(14.5px, calc(var(--reader-size) - 1px), 21px);
+    line-height: 1.7;
+  }
+  .vocab {
+    padding: 0.5px 5.5px; font-size: 0.85em; line-height: 1.48; margin: 0 1px;
+  }
+  .qa-tools {
+    position: static; width: 100%; justify-content: space-between;
+    gap: 6px; margin-top: 11px; padding-top: 9px;
+    border-top: 1px dashed var(--border);
+  }
+  .qa-tool-btn {
+    flex: 1; width: auto; height: 35px; border-radius: 9px;
+    background: var(--bg-soft); font-size: 15px;
+  }
+
+  .popover { right: 8px; left: 8px; width: auto; max-width: none; }
+  .modal-overlay { padding: 12px 10px; }
+  .search-modal-card { max-height: calc(100vh - 24px); border-radius: 16px; }
+  .fab-top { bottom: 16px; right: 14px; width: 40px; height: 40px; }
+  .flashcard-inner { min-height: 240px; }
+  .fc-face { padding: 20px 18px; }
   .fc-word { font-size: 28px; }
   .fc-bn { font-size: 21px; }
 }

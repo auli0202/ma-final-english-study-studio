@@ -581,19 +581,19 @@
             <div class="qa-header">
               ${item.num ? `<span class="qa-num">${esc(item.num)}</span>` : ""}
               <h3 class="qa-title">${item.qHtml}</h3>
-              <div class="qa-tools">
-                <button type="button" class="qa-tool-btn" data-act="speak" title="Read answer aloud">🔊</button>
-                <button type="button" class="qa-tool-btn ${ok ? "active-ok" : ""}" data-act="ok" title="Mark understood">&#10003;</button>
-                <button type="button" class="qa-tool-btn ${bm ? "active-bm" : ""}" data-act="bm" title="Bookmark question">${bm ? "★" : "☆"}</button>
-                <button type="button" class="qa-tool-btn" data-act="note" title="Add/edit personal note">&#9998;</button>
-                <button type="button" class="qa-tool-btn" data-act="copy" title="Copy answer">&#10697;</button>
-              </div>
             </div>
             <div class="qa-answer-wrap">
               <div class="qa-answer-body">${item.aHtml}</div>
               <button type="button" class="reveal-overlay-btn" data-act="reveal">Show Answer · উত্তর দেখুন</button>
             </div>
             ${note ? `<div class="qa-note-box"><strong>Note:</strong><span>${esc(note.text)}</span></div>` : ""}
+            <div class="qa-tools" role="group" aria-label="Question actions">
+              <button type="button" class="qa-tool-btn" data-act="speak" title="Read answer aloud" aria-label="Read aloud">🔊</button>
+              <button type="button" class="qa-tool-btn ${ok ? "active-ok" : ""}" data-act="ok" title="Mark understood" aria-label="Mark understood">&#10003;</button>
+              <button type="button" class="qa-tool-btn ${bm ? "active-bm" : ""}" data-act="bm" title="Bookmark question" aria-label="Bookmark">${bm ? "★" : "☆"}</button>
+              <button type="button" class="qa-tool-btn" data-act="note" title="Add/edit personal note" aria-label="Add note">&#9998;</button>
+              <button type="button" class="qa-tool-btn" data-act="copy" title="Copy answer" aria-label="Copy answer">&#10697;</button>
+            </div>
           </article>
         `;
       }).join("");
