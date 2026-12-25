@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EAF0F3"/>
+      <stop offset="100%" stop-color="#F7F3E8"/>
+    </linearGradient>
+    <linearGradient id="goldg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2B95B"/>
+      <stop offset="100%" stop-color="#B88326"/>
+    </linearGradient>
+    <linearGradient id="tealg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E6E74"/>
+      <stop offset="100%" stop-color="#123C4A"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="800" height="320" rx="12" fill="url(#sky)"/>
+  <rect x="0" y="0" width="800" height="320" fill="#F0E9DC"/><path d="M270,280 L270,120 A130,130 0 0,1 530,120 L530,280 Z" fill="#D5E4EA" stroke="#162A44" stroke-width="6"/><circle cx="400" cy="128" r="56.7" fill="#EBB85B" opacity="0.22"/><circle cx="400" cy="128" r="42" fill="#EBB85B" opacity="0.9"/><line x1="400" y1="0" x2="400" y2="280" stroke="#162A44" stroke-width="4" opacity="0.25"/><rect x="190" y="245" width="420" height="22" rx="4" fill="#6D4C32"/><rect x="295" y="198" width="120" height="62" rx="6" fill="#9B2C2C"/><rect x="301" y="204" width="108" height="50" rx="3" fill="#F0EAD6"/><line x1="355.0" y1="202" x2="355.0" y2="256" stroke="#9B2C2C" stroke-width="3"/><line x1="313" y1="218" x2="343.0" y2="218" stroke="#C89B3C" stroke-width="2.5"/><line x1="313" y1="230" x2="343.0" y2="230" stroke="#94A3B8" stroke-width="2"/><line x1="313" y1="242" x2="339.0" y2="242" stroke="#94A3B8" stroke-width="2"/><line x1="367.0" y1="218" x2="397" y2="218" stroke="#C89B3C" stroke-width="2.5"/><line x1="367.0" y1="230" x2="397" y2="230" stroke="#94A3B8" stroke-width="2"/><line x1="367.0" y1="242" x2="393" y2="242" stroke="#94A3B8" stroke-width="2"/><g transform="translate(438,222) scale(1.05)"><path d="M0,0 C18,-48 54,-78 88,-84 C78,-42 46,-14 14,4 Z" fill="#C89B3C" opacity="0.92"/><path d="M-8,18 C12,-14 42,-52 82,-78" fill="none" stroke="#162A44" stroke-width="3" stroke-linecap="round"/><path d="M-12,24 L-4,8 L4,14 Z" fill="#162A44"/></g><circle cx="150" cy="145" r="36" fill="url(#goldg)" stroke="#162A44" stroke-width="3"/><circle cx="650" cy="145" r="36" fill="#0F766E" opacity="0.85"/>
+  <rect x="1" y="1" width="798" height="318" rx="11" fill="none" stroke="#CBD5E1" stroke-width="2"/>
+</svg>

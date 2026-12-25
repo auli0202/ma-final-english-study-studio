@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper" data-font="serif" data-width="balanced" data-leading="comfortable" data-vocab="inline">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MA Final English — Interactive Study Studio</title>
+  <meta name="description" content="Complete MA Final English interactive reading platform with 48 chapters, 3,516 Q&As, 6,627 Bengali & simple English vocabulary glosses, summaries, flashcards, and self-test mode." />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B365D'/%3E%3Cpath d='M16 18h14c4 0 6 2 6 6v24c-2-2-4-3-8-3H16V18zm32 0H34c-4 0-6 2-6 6v24c2-2 4-3 8-3h12V18z' fill='%23FAF8F3'/%3E%3Ccircle cx='46' cy='18' r='5' fill='%23D97706'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- Reading Progress Bar -->
+  <div class="read-progress-track" aria-hidden="true">
+    <div id="readProgressBar" class="read-progress-bar"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <button id="btnSidebarToggle" class="icon-btn" title="Toggle library sidebar" aria-label="Toggle library sidebar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="#/" class="brand" id="brandLink">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>MA English Studio</strong>
+          <small>সহজ ইংরেজি ও বাংলা গাইড</small>
+        </span>
+      </a>
+    </div>
+
+    <div class="topbar-center">
+      <button id="btnOpenSearch" class="search-trigger" type="button" title="Search all 3,516 questions & vocab (Ctrl+K or /)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Search questions, chapters, বাংলা অর্থ…</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btnTimerToggle" class="pill-btn timer-pill" type="button" title="Pomodoro study timer">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>
+        <span id="timerDisplay">25:00</span>
+      </button>
+      <button id="btnThemeCycle" class="icon-btn" type="button" title="Cycle reading theme (T)" aria-label="Cycle theme">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button id="btnSettingsToggle" class="pill-btn" type="button" title="Reading & typography settings">
+        <span class="aa-glyph">Aa</span>
+        <span class="hide-sm">Display</span>
+      </button>
+      <button id="btnZenToggle" class="icon-btn hide-sm" type="button" title="Focus / Zen reading mode (F)" aria-label="Toggle focus mode">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+      <button id="btnRightDrawerToggle" class="icon-btn" type="button" title="Outline & chapter vocabulary" aria-label="Toggle outline drawer">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Shell -->
+  <div class="app-shell">
+    <!-- Left Collapsible Sidebar -->
+    <aside id="leftSidebar" class="sidebar sidebar-left" aria-label="Study library navigation">
+      <nav class="nav-primary">
+        <a href="#/" class="nav-link" data-nav="library">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Library</span>
+          <small>লাইব্রেরি</small>
+        </a>
+        <a href="#/vocab" class="nav-link" data-nav="vocab">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Flashcards & Quiz</span>
+          <span class="nav-badge" id="navVocabCount">6.6k</span>
+        </a>
+        <a href="#/saved" class="nav-link" data-nav="saved">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>Bookmarks & Notes</span>
+          <span class="nav-badge" id="navSavedCount">0</span>
+        </a>
+        <a href="#/progress" class="nav-link" data-nav="progress">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span>My Progress</span>
+          <span class="nav-badge" id="navProgressPct">0%</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-filter">
+        <input id="sidebarSearch" type="search" placeholder="Filter chapters…" aria-label="Filter chapters" />
+      </div>
+
+      <div id="sidebarTree" class="sidebar-tree"></div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="backdrop" hidden></div>
+
+    <!-- Main Content Viewport -->
+    <main id="mainContent" class="main-content" tabindex="-1">
+      <!-- Dynamic view renders here -->
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading your MA Final English library…</p>
+      </div>
+    </main>
+
+    <!-- Right Contextual Drawer (Reader Outline & Chapter Vocab) -->
+    <aside id="rightDrawer" class="sidebar sidebar-right" aria-label="Chapter outline and vocabulary">
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab active" data-dtab="toc">Outline</button>
+        <button type="button" class="drawer-tab" data-dtab="vocab">Vocab <span id="drawerVocabBadge"></span></button>
+        <button type="button" class="drawer-tab" data-dtab="tips">Tools</button>
+      </div>
+      <div id="drawerBody" class="drawer-body">
+        <p class="drawer-empty">Open any chapter to see its section outline and vocabulary list here.</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Display & Typography Popover -->
+  <div id="settingsPopover" class="popover settings-popover" hidden role="dialog" aria-label="Reading display settings">
+    <div class="popover-header">
+      <strong>Reading Studio · পড়ার সেটিংস</strong>
+      <button type="button" class="icon-btn sm" data-close-popover aria-label="Close settings">&times;</button>
+    </div>
+
+    <div class="setting-group">
+      <label>Reading Theme</label>
+      <div class="theme-grid">
+        <button type="button" class="theme-chip" data-set-theme="paper">
+          <span class="swatch swatch-paper"></span> Warm Paper
+        </button>
+        <button type="button" class="theme-chip" data-set-theme="light">
+          <span class="swatch swatch-light"></span> Pure Light
+        </button>
+        <button type="button" class="theme-chip" data-set-theme="sepia">
+          <span class="swatch swatch-sepia"></span> Sepia
+        </button>
+        <button type="button" class="theme-chip" data-set-theme="dark">
+          <span class="swatch swatch-dark"></span> Midnight
+        </button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label>Font Style</label>
+      <div class="seg-row">
+        <button type="button" class="seg-btn" data-set-font="serif">Editorial Serif</button>
+        <button type="button" class="seg-btn" data-set-font="sans">Clean Sans</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label>Text Size <span id="fontSizeLabel">17px</span></label>
+      <div class="slider-row">
+        <button type="button" class="step-btn" id="btnFontDec" aria-label="Decrease font size">A-</button>
+        <input id="fontSizeSlider" type="range" min="14" max="24" step="1" value="17" />
+        <button type="button" class="step-btn" id="btnFontInc" aria-label="Increase font size">A+</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label>Line Spacing</label>
+      <div class="seg-row">
+        <button type="button" class="seg-btn" data-set-leading="compact">Compact</button>
+        <button type="button" class="seg-btn" data-set-leading="comfortable">Normal</button>
+        <button type="button" class="seg-btn" data-set-leading="spacious">Airy</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label>Reading Column Width</label>
+      <div class="seg-row">
+        <button type="button" class="seg-btn" data-set-width="focused">Narrow</button>
+        <button type="button" class="seg-btn" data-set-width="balanced">Balanced</button>
+        <button type="button" class="seg-btn" data-set-width="wide">Wide</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label>Vocabulary Gloss Mode · শব্দার্থ মোড</label>
+      <div class="vocab-mode-grid">
+        <button type="button" class="seg-btn" data-set-vocab="inline">Show All</button>
+        <button type="button" class="seg-btn" data-set-vocab="hover">Blur Quiz</button>
+        <button type="button" class="seg-btn" data-set-vocab="bn-only">বাংলা Only</button>
+        <button type="button" class="seg-btn" data-set-vocab="hidden">Clean Text</button>
+      </div>
+      <p class="setting-hint">In <strong>Blur Quiz</strong> mode, hover or tap any green gloss pill to reveal its meaning!</p>
+    </div>
+
+    <div class="setting-group">
+      <label class="toggle-row">
+        <span><strong>Self-Test Mode</strong> <small>(Hide answers until clicked)</small></span>
+        <input id="toggleSelfTest" type="checkbox" />
+      </label>
+    </div>
+
+    <div class="setting-group setting-footer">
+      <button type="button" class="text-btn" id="btnResetSettings">Reset Defaults</button>
+      <span class="kbd-hint">Shortcuts: <kbd>/</kbd> Search · <kbd>T</kbd> Theme · <kbd>F</kbd> Focus</span>
+    </div>
+  </div>
+
+  <!-- Pomodoro Timer Popover -->
+  <div id="timerPopover" class="popover timer-popover" hidden role="dialog" aria-label="Study timer">
+    <div class="popover-header">
+      <strong>Focus Timer · পড়াশোনার টাইমার</strong>
+      <button type="button" class="icon-btn sm" data-close-popover aria-label="Close timer">&times;</button>
+    </div>
+    <div class="timer-circle-wrap">
+      <div id="timerModeLabel" class="timer-mode-label">Focus Session</div>
+      <div id="timerBigDisplay" class="timer-big">25:00</div>
+      <div class="timer-presets">
+        <button type="button" class="chip-btn" data-timer-min="25" data-timer-mode="Focus Session">25m Focus</button>
+        <button type="button" class="chip-btn" data-timer-min="45" data-timer-mode="Deep Study">45m Deep</button>
+        <button type="button" class="chip-btn" data-timer-min="5" data-timer-mode="Short Break">5m Break</button>
+      </div>
+      <div class="timer-actions">
+        <button type="button" class="btn-primary" id="btnTimerStart">Start</button>
+        <button type="button" class="btn-secondary" id="btnTimerReset">Reset</button>
+      </div>
+      <p class="setting-hint" id="timerSessionsToday">Completed today: 0 sessions</p>
+    </div>
+  </div>
+
+  <!-- Global Search Command Palette -->
+  <div id="searchModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-label="Global search">
+    <div class="search-modal-card">
+      <div class="search-input-row">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="globalSearchInput" type="search" placeholder="Search any question, topic, character, quote or বাংলা অর্থ…" autocomplete="off" />
+        <button type="button" class="icon-btn sm" id="btnCloseSearch" aria-label="Close search"><kbd>Esc</kbd></button>
+      </div>
+      <div class="search-filter-bar">
+        <button type="button" class="chip-btn active" data-sfilter="all">All</button>
+        <button type="button" class="chip-btn" data-sfilter="sum">Summaries</button>
+        <button type="button" class="chip-btn" data-sfilter="part-a">Part-A</button>
+        <button type="button" class="chip-btn" data-sfilter="part-b">Part-B</button>
+        <button type="button" class="chip-btn" data-sfilter="explanations">Explanations</button>
+        <button type="button" class="chip-btn" data-sfilter="part-c">Part-C</button>
+        <button type="button" class="chip-btn" data-sfilter="vocab">Vocabulary</button>
+      </div>
+      <div id="globalSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- Personal Note Modal -->
+  <div id="noteModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-label="Personal study note">
+    <div class="note-modal-card">
+      <div class="popover-header">
+        <strong>Personal Study Note · নিজের নোট</strong>
+        <button type="button" class="icon-btn sm" id="btnCloseNote" aria-label="Close note">&times;</button>
+      </div>
+      <p id="noteQuestionPreview" class="note-q-preview"></p>
+      <textarea id="noteTextarea" rows="5" placeholder="Write exam keywords, memory tricks, Bengali summary, or teacher's hints…"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="text-btn danger" id="btnDeleteNote">Delete Note</button>
+        <div>
+          <button type="button" class="btn-secondary" id="btnCancelNote">Cancel</button>
+          <button type="button" class="btn-primary" id="btnSaveNote">Save Note</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Illustration Lightbox -->
+  <div id="lightboxModal" class="modal-overlay lightbox" hidden role="dialog" aria-modal="true" aria-label="Illustration preview">
+    <button type="button" class="lightbox-close" id="btnCloseLightbox" aria-label="Close preview">&times;</button>
+    <figure class="lightbox-fig">
+      <img id="lightboxImg" src="" alt="" />
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+  </div>
+
+  <!-- Floating Text Selection Highlighter Toolbar -->
+  <div id="selectionBar" class="selection-bar" hidden role="toolbar" aria-label="Highlight tools">
+    <button type="button" data-hl="yellow" title="Highlight yellow"><span class="hl-dot yellow"></span></button>
+    <button type="button" data-hl="green" title="Highlight green"><span class="hl-dot green"></span></button>
+    <button type="button" data-hl="pink" title="Highlight pink"><span class="hl-dot pink"></span></button>
+    <span class="sel-divider"></span>
+    <button type="button" data-hl="copy" title="Copy selected text">Copy</button>
+    <button type="button" data-hl="speak" title="Read aloud">🔊</button>
+  </div>
+
+  <!-- Floating Back-to-Top & Zen Exit -->
+  <button id="btnZenExit" class="zen-exit-btn" hidden type="button">Exit Focus Mode (F)</button>
+  <button id="btnBackToTop" class="fab-top" hidden type="button" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <!-- Toast Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Instant-load Manifest (works offline & file://) -->
+  <script src="data/manifest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5DEC1"/>
+      <stop offset="100%" stop-color="#E9B886"/>
+    </linearGradient>
+    <linearGradient id="goldg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2B95B"/>
+      <stop offset="100%" stop-color="#B88326"/>
+    </linearGradient>
+    <linearGradient id="tealg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E6E74"/>
+      <stop offset="100%" stop-color="#123C4A"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="800" height="320" rx="12" fill="url(#sky)"/>
+  <circle cx="615" cy="92" r="72.9" fill="#E0873E" opacity="0.22"/><circle cx="615" cy="92" r="54" fill="#E0873E" opacity="0.9"/><path d="M0,225 Q180,170 390,215 T800,205 L800,320 L0,320 Z" fill="#B67B48"/><path d="M0,253 Q240,213 490,251 T800,237 L800,320 L0,320 Z" fill="#6B4326"/><path d="M135,235 L275,235 L275,175 L135,175 Z" fill="#D5B895" stroke="#3B2514" stroke-width="3"/><path d="M110,178 L205,112 L300,178 Z" fill="#8C5828" stroke="#3B2514" stroke-width="3"/><rect x="190" y="196" width="32" height="39" rx="14" fill="#3B2514"/><path d="M405,72 Q458,72 458,155 Q458,232 405,248 Q352,232 352,155 Q352,72 405,72 Z" fill="#162A44" stroke="#E8BE67" stroke-width="4"/><polygon points="374,132 396,142 374,152" fill="#E8BE67"/><polygon points="436,132 414,142 436,152" fill="#E8BE67"/><line x1="405" y1="125" x2="405" y2="188" stroke="#E8BE67" stroke-width="4"/><path d="M380,208 L430,208" stroke="#9B2C2C" stroke-width="5" stroke-linecap="round"/><path d="M625,245 L625,168" stroke="#2B1D12" stroke-width="10"/><ellipse cx="625" cy="158" rx="95" ry="20" fill="#2B1D12"/>
+  <rect x="1" y="1" width="798" height="318" rx="11" fill="none" stroke="#CBD5E1" stroke-width="2"/>
+</svg>
