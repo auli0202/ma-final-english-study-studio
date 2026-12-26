@@ -644,6 +644,38 @@ html[data-theme="dark"] .card-thumb-wrap img { filter: brightness(0.9) contrast(
 }
 .qa-answer-body th, .summary-prose th { background: var(--bg-soft); font-weight: 700; }
 
+/* ---------- Summary Extras: Writer, Characters & Historical Background ---------- */
+.sum-extras-grid {
+  display: flex; flex-direction: column; gap: 14px;
+  margin-top: 22px; padding-top: 18px; border-top: 2px dashed var(--border-strong);
+}
+.sum-extra-card {
+  padding: 15px 18px; border-radius: 13px;
+  border: 1px solid var(--border); border-left-width: 4px;
+  background: var(--bg-soft);
+}
+.sum-extra-card h3 {
+  margin: 0 0 9px !important; display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  font-family: var(--font-sans) !important; font-size: 14.5px !important; font-weight: 700 !important;
+  color: var(--ink) !important;
+}
+.sum-extra-card h3 small {
+  font-family: var(--font-bn); font-size: 12px; font-weight: 500; color: var(--ink-3);
+}
+.sum-icon { font-size: 15px; line-height: 1; }
+.sum-extra-card p { margin: 0 !important; }
+.sum-extra-card ul { margin: 4px 0 0 !important; padding-left: 20px !important; }
+.sum-extra-card li { margin-bottom: 6px !important; }
+.sum-writer { border-left-color: var(--primary); background: var(--primary-soft); }
+.sum-writer h3 { color: var(--primary) !important; }
+.sum-chars { border-left-color: var(--accent); background: var(--accent-soft); }
+.sum-chars h3 { color: var(--accent-ink) !important; }
+.sum-history { border-left-color: var(--gold); background: var(--gold-soft); }
+.sum-history h3 { color: var(--gold) !important; }
+html[data-theme="dark"] .sum-writer { background: rgba(96, 165, 250, 0.09); }
+html[data-theme="dark"] .sum-chars { background: rgba(45, 212, 191, 0.08); }
+html[data-theme="dark"] .sum-history { background: rgba(251, 191, 36, 0.09); }
+
 /* ---------- Vocabulary Gloss Pills & Modes ---------- */
 .vocab {
   display: inline;
@@ -1110,6 +1142,8 @@ mark.user-hl-pink { background: var(--hl-pink); color: inherit; border-radius: 3
   .summary-card-head h2 { font-size: 19px; }
   .summary-illustration { margin-bottom: 14px; border-radius: 10px; }
   .summary-illustration img { max-height: 220px; }
+  .sum-extra-card { padding: 13px 13px; border-radius: 11px; }
+  .sum-extra-card ul { padding-left: 17px !important; }
 
   .reader-section { margin-bottom: 24px; }
   .reader-section-head { padding: 9px 12px; margin-bottom: 11px; }
