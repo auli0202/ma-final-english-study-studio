@@ -177,7 +177,7 @@
       chapterPending.delete(slug);
     }
   };
-  const CACHE_VER = "20261226-clean2";
+  const CACHE_VER = "20261226-ex";
   function loadChapter(slug) {
     if (chapterCache.has(slug)) return Promise.resolve(chapterCache.get(slug));
     return new Promise((resolve, reject) => {
@@ -1188,7 +1188,7 @@
     return { total, newCount, box1, box23, box4, due, todayCount };
   }
 
-  function buildSrsQueue(roundSize = 15) {
+  function buildSrsQueue() {
     ensureVocabState();
     const now = Date.now();
     const dueWords = [];
@@ -1200,9 +1200,8 @@
       if (s && s.box > 0 && s.due <= now) dueWords.push(v);
       else if (!s || s.box === 0) newWords.push(v);
     }
-    // Starred words first among new words
-    newWords.sort((a, b) => (state.vocabStarred[b.w.toLowerCase()] ? 1 : 0) - (state.vocabStarred[a.w.toLowerCase()] ? 1 : 0));
-    srsQueue = dueWords.concat(newWords).slice(0, roundSize);
+    // Load ALL matching words in exact serial order (due reviews first, then all new words)
+    srsQueue = dueWords.concat(newWords);
     srsHistory = [];
     srsReveal = true;
     srsSessionStats = { done: 0, good: 0, again: 0, total: srsQueue.length, finished: srsQueue.length === 0 };
@@ -1214,15 +1213,12 @@
   }
 
   function vocabMemoryTip(v) {
-    const w = v.w.toLowerCase();
-    const len = w.length;
-    const prefix = w.startsWith("un") || w.startsWith("in") || w.startsWith("im") || w.startsWith("dis")
-      ? `Negative prefix "${w.slice(0, w.startsWith("dis") ? 3 : 2)}-"`
-      : w.endsWith("tion") || w.endsWith("sion") ? `Noun suffix "-tion/-sion"`
-      : w.endsWith("ous") || w.endsWith("ive") || w.endsWith("ful") ? `Adjective ending`
-      : w.endsWith("ly") ? `Adverb ending "-ly"`
-      : `First letters "${v.w.slice(0, Math.min(3, len)).toUpperCase()}"`;
-    return `${prefix} · Link <strong>${esc(v.w)}</strong> = <em>${esc(v.e)}</em> (${esc(v.b)}) in <strong>${esc(v.ct)}</strong>.`;
+    const raw = (v.ex || "").trim();
+    if (!raw) return `<em>${esc(v.w)}</em> means <strong>${esc(v.e)}</strong>.`;
+    const safe = esc(raw);
+    const re = new RegExp(`(\\b${escRegex(esc(v.w))}\\b)`, "gi");
+    const highlighted = safe.replace(re, `<mark class="ex-word">$1</mark>`);
+    return `<span class="ex-label">Example:</span> ${highlighted}`;
   }
 
   async function renderVocabStudio() {
@@ -1260,7 +1256,7 @@
     vocabIdx = 0;
     vocabFlipped = false;
     vocabListLimit = 60;
-    buildSrsQueue(15);
+    buildSrsQueue();
     if (vocabDeck.length >= 4) nextQuizQuestion(false);
     else quizState.current = null;
   }
@@ -1410,7 +1406,7 @@
             <div class="srs-goal-bar"><span style="width:${goalPct}%"></span></div>
           </div>
           <div class="srs-goal-right">
-            <button type="button" class="hero-btn-primary" id="btnStartRound">${st.due > 0 ? `Review ${st.due} Due →` : "Start Learning Round →"}</button>
+            <button type="button" class="hero-btn-primary" id="btnStartRound">${st.due > 0 ? `Review ${st.due} Due + All →` : `Start Learning All (${srsQueue.length}) →`}</button>
           </div>
         </section>
 
@@ -1443,8 +1439,7 @@
                 </span>
               </div>
               <div class="mini-progress" style="height:6px;margin-bottom:22px"><span style="width:${Math.round((srsSessionStats.done / Math.max(1, srsSessionStats.done + srsQueue.length)) * 100)}%"></span></div>
-              <div class="fc-kicker">${esc(curSrs.ct)}</div>
-              <div class="fc-word" style="font-size:clamp(34px,5vw,48px);margin:6px 0 12px">${esc(curSrs.w)}</div>
+              <div class="fc-word" style="font-size:clamp(34px,5vw,48px);margin:10px 0 12px">${esc(curSrs.w)}</div>
               <button type="button" class="btn-secondary" id="srsSpeak">🔊 Pronounce</button>
 
               ${!srsReveal ? `
@@ -1459,16 +1454,15 @@
                 </div>
               `}
 
-              <div class="srs-grade-row">
-                <button type="button" class="srs-grade-btn sg-again" data-grade="again">Again<small>আবার দেখব</small></button>
-                <button type="button" class="srs-grade-btn sg-hard" data-grade="hard">Hard<small>কঠিন (1d)</small></button>
-                <button type="button" class="srs-grade-btn sg-good" data-grade="good">Good<small>মনে ছিল (${SRS_DAYS[Math.min(4, (curSrsMeta.box || 0) + 1)]}d)</small></button>
-                <button type="button" class="srs-grade-btn sg-easy" data-grade="easy">Easy<small>খুব সহজ (${SRS_DAYS[Math.min(4, Math.max((curSrsMeta.box || 0) + 2, 3))]}d)</small></button>
+              <div class="srs-grade-row" role="group" aria-label="Rate how well you remembered this word">
+                <button type="button" class="srs-grade-btn srs-icon-only sg-again" data-grade="again" title="Again · আবার দেখব" aria-label="Again">↻</button>
+                <button type="button" class="srs-grade-btn srs-icon-only sg-hard" data-grade="hard" title="Hard · কঠিন (1d)" aria-label="Hard">🤔</button>
+                <button type="button" class="srs-grade-btn srs-icon-only sg-good" data-grade="good" title="Good · মনে ছিল (${SRS_DAYS[Math.min(4, (curSrsMeta.box || 0) + 1)]}d)" aria-label="Good">✓</button>
+                <button type="button" class="srs-grade-btn srs-icon-only sg-easy" data-grade="easy" title="Easy · খুব সহজ (${SRS_DAYS[Math.min(4, Math.max((curSrsMeta.box || 0) + 2, 3))]}d)" aria-label="Easy">⚡</button>
               </div>
 
               <div class="fc-actions" style="margin-top:16px;justify-content:space-between">
                 <button type="button" class="btn-secondary" id="btnSrsPrev" ${srsHistory.length ? "" : "disabled"}>← Previous</button>
-                <a class="btn-secondary" href="#/read/${esc(curSrs.c)}">Open Chapter</a>
                 <button type="button" class="btn-primary" id="btnSrsNext">Next Word →</button>
               </div>
             </div>
@@ -1478,7 +1472,7 @@
               <h2 style="font-family:var(--font-serif);margin:0 0 8px">Learning Round Complete!</h2>
               <p style="color:var(--ink-2);margin:0 0 18px">Reviewed <strong>${srsSessionStats.done}</strong> words · Good/Easy: <strong>${srsSessionStats.good}</strong> · Again: <strong>${srsSessionStats.again}</strong> · Today's total: <strong>${st.todayCount}/${state.vocabGoal}</strong></p>
               <div class="fc-actions">
-                <button type="button" class="btn-primary" id="btnNextRound">Start Next 15 Words →</button>
+                <button type="button" class="btn-primary" id="btnNextRound">Reload All Remaining Words →</button>
                 <button type="button" class="btn-secondary" id="btnViewProgAfter">View Full Progress</button>
               </div>
             </div>
@@ -1504,8 +1498,8 @@
                   ${renderBnSynPills(v, false)}
                   <div class="vword-tip">${vocabMemoryTip(v)}</div>
                   <div class="vword-foot">
-                    <a href="#/read/${esc(v.c)}">${esc(v.ct)} →</a>
-                    <span>${v.freq > 1 ? `×${v.freq} ch. · ` : ""}${isM ? "✓ Mastered" : box > 0 ? `Box ${box}` : "New"}</span>
+                    <span>${v.freq > 1 ? `Seen in ${v.freq} guides` : "Vocabulary"}</span>
+                    <span>${isM ? "✓ Mastered" : box > 0 ? `Box ${box}` : "New"}</span>
                   </div>
                 </article>
               `;
@@ -1523,7 +1517,7 @@
           <div class="flashcard-stage">
             <div class="flashcard-inner ${vocabFlipped ? "flipped" : ""}" id="fcInner">
               <div class="fc-face fc-front">
-                <span class="fc-kicker">${esc(card.ct)} · Tap to reveal বাংলা &amp; memory tip</span>
+                <span class="fc-kicker">Tap to flip</span>
                 <div class="fc-word">${esc(card.w)}</div>
                 <button type="button" class="btn-secondary" id="fcSpeak">🔊 Pronounce</button>
               </div>
@@ -1531,8 +1525,7 @@
                 <span class="fc-kicker">Simple English &amp; বাংলা প্রতিশব্দসমূহ</span>
                 <div class="fc-en">${esc(card.e)}</div>
                 ${renderBnSynPills(card, true)}
-                <div class="vword-tip" style="max-width:460px;margin:6px auto 10px">${vocabMemoryTip(card)}</div>
-                <div class="fc-src">From: <a href="#/read/${esc(card.c)}" style="color:var(--primary);text-decoration:underline">${esc(card.ct)}</a></div>
+                <div class="vword-tip" style="max-width:480px;margin:10px auto 0">${vocabMemoryTip(card)}</div>
               </div>
             </div>
           </div>
@@ -1566,15 +1559,15 @@
       </div>
     `;
 
-    document.getElementById("vmLearn").addEventListener("click", () => { vocabMode = "learn"; if (!srsQueue.length) buildSrsQueue(15); drawVocabStudio(); });
+    document.getElementById("vmLearn").addEventListener("click", () => { vocabMode = "learn"; if (!srsQueue.length) buildSrsQueue(); drawVocabStudio(); });
     document.getElementById("vmList").addEventListener("click", () => { vocabMode = "list"; drawVocabStudio(); });
     document.getElementById("vmCards").addEventListener("click", () => { vocabMode = "cards"; drawVocabStudio(); });
     document.getElementById("vmQuiz").addEventListener("click", () => { vocabMode = "quiz"; if (!quizState.current) nextQuizQuestion(false); drawVocabStudio(); });
     document.getElementById("vmProg").addEventListener("click", () => { vocabMode = "progress"; drawVocabStudio(); });
-    document.getElementById("btnStartRound").addEventListener("click", () => { vocabMode = "learn"; buildSrsQueue(15); drawVocabStudio(); });
+    document.getElementById("btnStartRound").addEventListener("click", () => { vocabMode = "learn"; buildSrsQueue(); drawVocabStudio(); });
 
     document.getElementById("vocabSubjSel")?.addEventListener("change", (e) => { vocabSubject = e.target.value; rebuildVocabDeck(); drawVocabStudio(); });
-    document.getElementById("btnShuffleDeck")?.addEventListener("click", () => { shuffleDeck(); buildSrsQueue(15); if (vocabMode === "quiz") nextQuizQuestion(false); drawVocabStudio(); toast("Deck shuffled!"); });
+    document.getElementById("btnShuffleDeck")?.addEventListener("click", () => { shuffleDeck(); buildSrsQueue(); if (vocabMode === "quiz") nextQuizQuestion(false); drawVocabStudio(); toast("Deck shuffled!"); });
 
     let vDeb = null;
     document.getElementById("vocabSearchIn")?.addEventListener("input", (e) => {
@@ -1626,7 +1619,7 @@
         drawVocabStudio();
       });
     });
-    document.getElementById("btnNextRound")?.addEventListener("click", () => { buildSrsQueue(15); drawVocabStudio(); });
+    document.getElementById("btnNextRound")?.addEventListener("click", () => { buildSrsQueue(); drawVocabStudio(); });
     document.getElementById("btnViewProgAfter")?.addEventListener("click", () => { vocabMode = "progress"; drawVocabStudio(); });
 
     // Progress tab bindings

@@ -972,8 +972,17 @@ mark.user-hl-pink { background: var(--hl-pink); color: inherit; border-radius: 3
 }
 .vword-bn-group { display: flex; flex-wrap: wrap; gap: 7px; }
 .vword-tip {
-  font-size: 13.5px; color: var(--ink-2); background: var(--bg-soft);
-  padding: 9px 12px; border-radius: 9px; border-left: 3px solid var(--gold); line-height: 1.58;
+  font-size: 14px; color: var(--ink-2); background: var(--bg-soft);
+  padding: 10px 13px; border-radius: 10px; border-left: 3px solid var(--gold); line-height: 1.62;
+  text-align: left;
+}
+.ex-label {
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--gold); margin-right: 5px;
+}
+mark.ex-word {
+  background: var(--gold-soft); color: var(--ink); font-weight: 700;
+  padding: 0 4px; border-radius: 4px;
 }
 .vword-foot {
   margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--border);
@@ -1068,8 +1077,12 @@ html[data-theme="dark"] .sg-again { color: #FCA5A5; }
 .week-bar-fill.goal-met { background: linear-gradient(180deg, #FBBF24, #0F766E); }
 .week-day { font-size: 11px; font-weight: 600; color: var(--ink-3); }
 
+.srs-grade-btn.srs-icon-only {
+  height: 46px; padding: 0; justify-content: center;
+  font-size: 21px; border-radius: 13px;
+}
 @media (max-width: 640px) {
-  .srs-grade-row { grid-template-columns: repeat(2, 1fr); }
+  .srs-grade-row { grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .srs-learn-card { padding: 20px 16px; }
 }
 
