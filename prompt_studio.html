@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MA Final English — Remaining 18 AI Image Prompt Studio</title>
+  <style>
+    :root {
+      --bg: #FAF8F3;
+      --card: #FFFFFF;
+      --soft: #F2EFE7;
+      --ink: #1E2430;
+      --ink-2: #475063;
+      --ink-3: #6C7486;
+      --border: #E4DEC9;
+      --primary: #1B365D;
+      --accent: #0F766E;
+      --accent-soft: #E6F4EE;
+      --gold: #B45309;
+      --gold-soft: #FEF3C7;
+      --font-serif: "Georgia", "Cambria", "Tiro Bangla", "Nirmala UI", serif;
+      --font-sans: "Segoe UI", "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 80px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1B365D 0%, #24476E 58%, #0F766E 100%);
+      color: #fff; border-radius: 20px; padding: 28px 30px; margin-bottom: 20px;
+      box-shadow: 0 10px 28px rgba(27, 54, 93, 0.16);
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-block; padding: 4px 12px; border-radius: 99px;
+      background: rgba(255,255,255,0.16); font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 8px; font-family: var(--font-serif); font-size: clamp(24px, 3vw, 34px); line-height: 1.2; }
+    .hero p { margin: 0 0 16px; color: rgba(255,255,255,0.88); font-size: 14px; }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-white {
+      background: #fff; color: var(--primary); border: 0; border-radius: 10px;
+      padding: 9px 16px; font-weight: 700; font-size: 13px;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.34);
+      border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 13px;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.22); }
+
+    .progress-panel {
+      background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 14px; padding: 16px 18px;
+    }
+    .progress-panel strong { font-size: 26px; display: block; line-height: 1.1; }
+    .progress-panel span { font-size: 12.5px; opacity: 0.9; }
+    .prog-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.22); overflow: hidden; margin-top: 10px; }
+    .prog-fill { height: 100%; width: 0%; background: #FBBF24; border-radius: 99px; transition: width 240ms ease; }
+
+    /* Info Strip: Free AI Links + Palette */
+    .info-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-bottom: 20px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px;
+    }
+    .panel-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent); margin: 0 0 10px;
+    }
+    .tool-links { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tool-link {
+      padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--soft); font-size: 12.5px; font-weight: 600; color: var(--primary);
+      transition: 150ms ease;
+    }
+    .tool-link:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .swatches { display: flex; flex-wrap: wrap; gap: 7px; }
+    .swatch {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--soft);
+      font-size: 12px; font-weight: 600;
+    }
+    .swatch i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.16); display: inline-block; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 18px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 6px 13px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink-2); font-size: 12.5px; font-weight: 600;
+    }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Prompt Cards Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 11px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04); transition: border-color 180ms ease;
+    }
+    .card.done { border-color: var(--accent); background: #FBFEFC; }
+    .card-top { display: flex; align-items: flex-start; gap: 10px; }
+    .num {
+      min-width: 30px; height: 30px; border-radius: 8px; background: var(--primary); color: #fff;
+      font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .card.done .num { background: var(--accent); }
+    .meta { flex: 1; min-width: 0; }
+    .subj-tag {
+      display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 10.5px;
+      font-weight: 700; background: var(--gold-soft); color: var(--gold); margin-bottom: 4px;
+    }
+    .card h3 { margin: 0; font-family: var(--font-serif); font-size: 18px; line-height: 1.25; }
+    .card .bn-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+
+    .done-chk { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+    .done-chk input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+    .path-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 9px; background: var(--soft); border: 1px dashed #D0C7AE;
+      font-size: 11.5px; font-family: ui-monospace, Consolas, monospace; color: var(--ink-2);
+    }
+    .path-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-btn {
+      padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border);
+      background: #fff; font-size: 11px; font-weight: 700; color: var(--primary); flex-shrink: 0;
+    }
+    .mini-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .prompt-box {
+      padding: 11px 12px; border-radius: 10px; background: #FBF9F4;
+      border: 1px solid var(--border); font-size: 12.5px; color: var(--ink-2);
+      line-height: 1.5; max-height: 150px; overflow-y: auto;
+    }
+    .action-row { display: flex; gap: 8px; }
+    .btn-copy {
+      flex: 1; padding: 9px 12px; border-radius: 9px; border: 0;
+      background: var(--primary); color: #fff; font-size: 13px; font-weight: 700;
+      transition: 150ms ease;
+    }
+    .btn-copy.copied { background: var(--accent); }
+    .btn-open-bing {
+      padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--soft); color: var(--ink); font-size: 12.5px; font-weight: 600;
+    }
+    .btn-open-bing:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Drag & Drop Converter */
+    .dropzone {
+      position: relative; border: 1.5px dashed #C8BEA4; border-radius: 11px;
+      padding: 10px 12px; text-align: center; font-size: 12px; color: var(--ink-3);
+      background: var(--bg); transition: 150ms ease; cursor: pointer;
+    }
+    .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .dropzone img {
+      width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+    .dl-btn {
+      width: 100%; padding: 7px 10px; border-radius: 8px; border: 0;
+      background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+    }
+
+    /* Steps Footer */
+    .steps-box {
+      margin-top: 26px; background: var(--card); border: 1px solid var(--border);
+      border-left: 4px solid var(--accent); border-radius: 14px; padding: 18px 20px;
+    }
+    .steps-box h2 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 20px; color: var(--primary); }
+    .steps-box ol { margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--ink-2); }
+    .steps-box li { margin-bottom: 6px; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      padding: 10px 18px; border-radius: 99px; background: var(--ink); color: #fff;
+      font-size: 13px; font-weight: 600; z-index: 99; box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+    }
+    @media (max-width: 820px) {
+      .hero, .info-grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">MA Final English — Interactive Study Studio · 30/48 Done</span>
+        <h1>Remaining 18 AI Image Prompt Studio</h1>
+        <p>বাকি ১৮টি গাইডের জন্য রেডিমেড <strong>16:9 এডিটোরিয়াল প্রম্পট</strong>, সঠিক ফাইলের নাম এবং ফ্রি এআই টুল লিংক এখানে সাজানো আছে। ছবি বানিয়ে নিচের বক্সে ড্রপ করলেই সেটি অটোমেটিক <strong>সঠিক নামে `.jpg`</strong> হয়ে ডাউনলোড হবে!</p>
+        <div class="hero-btns">
+          <button class="btn-white" id="btnCopyAll">Copy All 18 Prompts</button>
+          <a class="btn-ghost" href="https://auli0202.github.io/ma-final-english-study-studio/" target="_blank" rel="noopener">Open Live Website ↗</a>
+          <a class="btn-ghost" href="index.html">Open Local Studio</a>
+        </div>
+      </div>
+      <div class="progress-panel">
+        <strong id="progText">0 / 18</strong>
+        <span>Remaining AI images marked done (বাকি ছবি সম্পন্ন)</span>
+        <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+        <div style="font-size:11.5px;margin-top:8px;opacity:0.85">Existing site already has <strong>30/48</strong> AI images live!</div>
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <div class="panel">
+        <p class="panel-title">Free AI Image Generators · ফ্রি ছবি বানানোর ওয়েবসাইট</p>
+        <div class="tool-links">
+          <a class="tool-link" href="https://gemini.google.com/" target="_blank" rel="noopener">Google Gemini ↗</a>
+          <a class="tool-link" href="https://www.bing.com/images/create" target="_blank" rel="noopener">Bing Image Creator ↗</a>
+          <a class="tool-link" href="https://ideogram.ai/" target="_blank" rel="noopener">Ideogram ↗</a>
+          <a class="tool-link" href="https://app.leonardo.ai/" target="_blank" rel="noopener">Leonardo AI ↗</a>
+          <a class="tool-link" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a>
+        </div>
+        <p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">Tip: Select <strong>16:9 Landscape</strong> aspect ratio (or widescreen) for the best fit inside summary cards.</p>
+      </div>
+      <div class="panel">
+        <p class="panel-title">Matching Color Palette · ওয়েবসাইটের রঙের কোড (click to copy)</p>
+        <div class="swatches">
+          <button class="swatch" data-hex="#FAF8F3"><i style="background:#FAF8F3"></i>#FAF8F3</button>
+          <button class="swatch" data-hex="#1B365D"><i style="background:#1B365D"></i>#1B365D</button>
+          <button class="swatch" data-hex="#0F766E"><i style="background:#0F766E"></i>#0F766E</button>
+          <button class="swatch" data-hex="#B45309"><i style="background:#B45309"></i>#B45309</button>
+          <button class="swatch" data-hex="#8B2635"><i style="background:#8B2635"></i>#8B2635</button>
+          <button class="swatch" data-hex="#6B8E78"><i style="background:#6B8E78"></i>#6B8E78</button>
+        </div>
+        <p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">Every prompt below already includes these colors and <strong>"NO text/letters"</strong>.</p>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="pills" id="filterPills">
+        <button class="pill active" data-f="all">All Remaining (18)</button>
+        <button class="pill" data-f="05_Modern_Novel">Modern Novel (4)</button>
+        <button class="pill" data-f="06_Prose">Prose (7)</button>
+        <button class="pill" data-f="07_South_Asian_and_African_Literature">South Asian &amp; African (7)</button>
+        <button class="pill" data-f="todo">Not Done Yet</button>
+        <button class="pill" data-f="done">Done</button>
+      </div>
+      <button class="mini-btn" id="btnResetChecks">Reset Checkmarks</button>
+    </div>
+
+    <div class="grid" id="cardsGrid"></div>
+
+    <section class="steps-box">
+      <h2>কীভাবে সহজেই ওয়েবসাইটে যুক্ত করবেন (3 Easy Steps)</h2>
+      <ol>
+        <li>প্রতিটি কার্ডের <strong>Copy Prompt</strong> বাটনে ক্লিক করে <em>Gemini / Bing Image Creator / Ideogram / Leonardo</em>-তে পেস্ট করে <strong>16:9</strong> ছবি তৈরি ও ডাউনলোড করুন।</li>
+        <li>তৈরি করা ছবিটি এই পেজের ওই কার্ডের <strong>Drop image here</strong> বক্সে টেনে ছেড়ে দিন—সাথে সাথে প্রিভিউ দেখাবে এবং <strong>Download exact .jpg</strong> বাটনে ক্লিক করলেই সঠিক ফাইলের নামে (যেমন <code>04_Brave_New_World.jpg</code>) <code>1280×720</code> JPG ডাউনলোড হবে।</li>
+        <li>সব বা কয়েকটি ছবি ডাউনলোড করে আমাকে ফোল্ডারটি জানিয়ে দিন—আমি সাথে সাথে সেগুলো মূল ওয়েবসাইট ও GitHub Pages-এ আপডেট করে দেব!</li>
+      </ol>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    const STYLE_PREFIX = "Warm flat editorial literary book illustration (16:9 landscape aspect ratio, NO text, NO letters, NO words anywhere) on a warm off-white cream background (#FAF8F3) using navy (#1B365D), muted teal (#0F766E), warm gold (#B45309), and soft sage accents — classic academic textbook editorial art: ";
+
+    const ITEMS = [
+      { n: 1, folder: "05_Modern_Novel", subj: "Modern Novel (311109)", title: "Brave New World", author: "Aldous Huxley", bn: "ভবিষ্যতের নিয়ন্ত্রিত যান্ত্রিক সভ্যতা ও প্রকৃতির তুলনা", file: "04_Brave_New_World.jpg", scene: "a sleek futuristic retro-modern city of curved glass towers and clean elevated monorails rising above geometric manicured gardens, contrasted with a lone wooden balcony telescope overlooking a peaceful sunlit canyon sky." },
+      { n: 2, folder: "05_Modern_Novel", subj: "Modern Novel (311109)", title: "Nausea", author: "Jean-Paul Sartre", bn: "অস্তিত্ববাদী চিন্তা, পার্কের গাছের শিকড় ও নির্জনতা", file: "05_Nausea.jpg", scene: "a thoughtful solitary man in a long navy overcoat sitting on a quiet French park bench staring contemplatively at the gnarled twisting roots of an old chestnut tree, fallen golden autumn leaves on cobblestones, misty lampposts along a calm seaside town promenade." },
+      { n: 3, folder: "05_Modern_Novel", subj: "Modern Novel (311109)", title: "Short Notes (Modern Novel)", author: "Paper 311109", bn: "আধুনিক উপন্যাসের প্রতীকসমূহ—শঙ্খ, নৌকা, কাঁচের টাওয়ার", file: "Supplementary_Short_Notes.jpg", scene: "a refined symbolic flat-lay of modern novel motifs arranged elegantly: a spiral pale pink conch shell, a miniature wooden fishing skiff, a red rose beside a vintage leather notebook, a brass fountain pen, and a sleek silhouette of futuristic glass domes." },
+      { n: 4, folder: "05_Modern_Novel", subj: "Modern Novel (311109)", title: "Previous Questions (2015–2022)", author: "Modern Novel PYQ", bn: "বিগত সালের প্রশ্নপত্র ও পরীক্ষার প্রস্তুতির ডেস্ক", file: "Supplementary_Previous_Questions_2015-2022.jpg", scene: "a serene wooden scholar's study desk holding stacked hardcover novels in navy, teal, and gold spines, reading spectacles, a steaming ceramic teacup, an open blank cream notebook with a fountain pen, beside a sunlit window overlooking a quiet calm sea." },
+
+      { n: 5, folder: "06_Prose", subj: "Prose (311111)", title: "The American Scholar", author: "Ralph Waldo Emerson", bn: "প্রকৃতি, বই ও সক্রিয় চিন্তার মাধ্যমে স্বাধীন জ্ঞানী", file: "01_The_American_Scholar.jpg", scene: "a bright sunlit New England college library courtyard where a thoughtful young scholar walks holding an open blank leather book beneath golden maple trees, sunlight beams connecting natural leaves, classical pillars, and a distant serene horizon." },
+      { n: 6, folder: "06_Prose", subj: "Prose (311111)", title: "Civil Disobedience", author: "Henry David Thoreau", bn: "বিবেক, স্বাধীনতা ও শান্তিপূর্ণ প্রতিবাদ (ওয়ালডেন পন্ড)", file: "02_Civil_Disobedience.jpg", scene: "a calm peaceful wooden cabin nestled beside glassy Walden Pond surrounded by misty pine trees, juxtaposed delicately with a small brass lantern, an open journal, and stone courthouse steps bathed in warm sunrise light symbolizing quiet moral conscience." },
+      { n: 7, folder: "06_Prose", subj: "Prose (311111)", title: "Shakespeare's Sister", author: "Virginia Woolf", bn: "নারী লেখকের নিজের ঘর, কলম ও সৃজনশীল স্বাধীনতা", file: "03_Shakespeares_Sister.jpg", scene: "a poetic sunlit writer's desk set inside a quiet room of one's own facing a tall arched window looking out over London rooftops and golden evening clouds, with a vintage silver inkpot, feathered quill, stack of blank cream manuscripts, and a glowing warm table lamp." },
+      { n: 8, folder: "06_Prose", subj: "Prose (311111)", title: "Tradition and Individual Talent", author: "T. S. Eliot", bn: "ঐতিহ্য ও আধুনিক প্রতিভার মেলবন্ধন (প্লাটিনাম প্রভাবক)", file: "04_Tradition_and_Individual_Talent.jpg", scene: "an elegant symbolic scene bridging classical antiquity and modern literature: marble Greek columns and laurel leaves blending harmoniously into a scholar's wooden desk with a clean glass chemistry flask containing a glowing golden thread beside classic stacked books." },
+      { n: 9, folder: "06_Prose", subj: "Prose (311111)", title: "Literature and Society", author: "F. R. Leavis", bn: "সমাজ, নৈতিক মূল্যবোধ ও সাহিত্য সমালোচনা", file: "05_Literature_and_Society.jpg", scene: "a warm community bookshop and sunlit town square library window where diverse townspeople quietly pause around wooden bookshelves, glowing reading lamps, stacked journals, and leafy courtyard trees symbolizing literature shaping society." },
+      { n: 10, folder: "06_Prose", subj: "Prose (311111)", title: "Short Notes (Prose)", author: "Paper 311111", bn: "প্রবন্ধের মূল ধারণা—কলম, লণ্ঠন ও ভাবনার জগৎ", file: "Supplementary_Short_Notes.jpg", scene: "a calm editorial arrangement of classic essayist motifs: an open antique leather journal, brass candle lantern, feathered quill in inkwell, golden olive branch, delicate pocket watch, and warm morning light across cream parchment." },
+      { n: 11, folder: "06_Prose", subj: "Prose (311111)", title: "Previous Questions (2015–2022)", author: "Prose PYQ", bn: "গদ্য বিষয়ের বিগত সালের প্রশ্নপত্র ও নোটবুক", file: "Supplementary_Previous_Questions_2015-2022.jpg", scene: "a tidy study desk featuring a neat stack of navy, teal, and ochre essay volumes, round tortoiseshell spectacles, a fountain pen resting beside a warm cup of tea, and a soft green potted fern beside an arched sunlit library window." },
+
+      { n: 12, folder: "07_South_Asian_and_African_Literature", subj: "South Asian & African (311113)", title: "Tree Without Roots", author: "Syed Waliullah (লালসালু)", bn: "মাজার, লাল চাদর, গ্রামবাংলা ও শিকড়হীন গাছ", file: "01_Tree_Without_Roots.jpg", scene: "a poetic rural Bengal landscape at golden dusk showing a solitary leafless twisted tree with shallow exposed roots standing beside a humble white-washed village shrine mound draped delicately in deep crimson cloth, mustard-gold fields, palm trees, and soft river mist." },
+      { n: 13, folder: "07_South_Asian_and_African_Literature", subj: "South Asian & African (311113)", title: "The God of Small Things", author: "Arundhati Roy", bn: "কেরালার নদী, বৃষ্টিস্নাত প্রকৃতি ও পুরোনো বাড়ি", file: "02_The_God_of_Small_Things.jpg", scene: "a lush monsoon-soft Kerala riverside view in southern India with gentle emerald banana leaves, a quiet wooden canoe tied beside mossy stone steps, an old tiled colonial house peeking through coconut palms, and soft golden evening reflections on the calm Meenachil river." },
+      { n: 14, folder: "07_South_Asian_and_African_Literature", subj: "South Asian & African (311113)", title: "Kazi Nazrul Islam", author: "Selected Poems (বিদ্রোহী কবি)", bn: "বিদ্রোহী চেতনা, বাঁশি, তূর্য ও বাংলার ভোর", file: "03_Kazi_Nazrul_Islam.jpg", scene: "an inspiring romantic Bengali dawn scene showing a traditional wooden flute and a gleaming golden classical pen resting over lotus petals on an open parchment scroll, framed by flowing teal river waves, a glowing red-gold sunrise behind silhouettes of palm trees and soaring birds." },
+      { n: 15, folder: "07_South_Asian_and_African_Literature", subj: "South Asian & African (311113)", title: "Things Fall Apart", author: "Chinua Achebe", bn: "নাইজেরিয়ার ইগবো গ্রাম, ঢোল, তালের বন ও ঐতিহ্য", file: "04_Things_Fall_Apart.jpg", scene: "a dignified warm terracotta-and-gold West African Igbo village clearing under a giant silk-cotton tree, featuring rounded thatched mud huts, carved wooden ceremonial talking drums, woven baskets of yams, palm fronds, and a glowing amber sunset horizon." },
+      { n: 16, folder: "07_South_Asian_and_African_Literature", subj: "South Asian & African (311113)", title: "Petals of Blood", author: "Ngũgĩ wa Thiong'o", bn: "কেনিয়ার পাহাড়, লাল ফুলের ক্ষেত ও নতুন ভোর", file: "05_Petals_of_Blood.jpg", scene: "an evocative East African Kenyan highland landscape with dramatic crimson-orange flowering savanna blossoms in the foreground, terraced green hills, a lone winding dusty road heading toward distant sunlit mountain ridges and a warm golden rising sun." },
+      { n: 17, folder: "07_South_Asian_and_African_Literature", subj: "South Asian & African (311113)", title: "Short Notes (South Asian & African)", author: "Paper 311113", bn: "দক্ষিণ এশীয় ও আফ্রিকান সাহিত্যের সমন্বিত প্রতীক", file: "Supplementary_Short_Notes.jpg", scene: "a harmonious editorial collage combining South Asian and African cultural motifs: a wooden talking drum, a bamboo flute, lush green palm leaves, crimson hibiscus blossoms, calm teal river waves, and an open cream book under a warm golden sun." },
+      { n: 18, folder: "07_South_Asian_and_African_Literature", subj: "South Asian & African (311113)", title: "Previous Questions (2015–2022)", author: "South Asian & African PYQ", bn: "বিগত সালের প্রশ্নপত্র ও পরীক্ষার ডেস্ক", file: "Supplementary_Previous_Questions_2015-2022.jpg", scene: "a serene wooden study table holding neatly stacked literary books wrapped in warm terracotta, navy, and teal spines, a golden fountain pen, a clay teacup, delicate lotus and hibiscus blooms in a small vase, beside a bright window showing distant palm trees and hills." }
+    ];
+
+    const STORE_KEY = "ma_prompt_studio_done_v1";
+    let doneMap = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    let currentFilter = "all";
+    const previewURLs = {};
+
+    function saveDone() { localStorage.setItem(STORE_KEY, JSON.stringify(doneMap)); }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.hidden = false;
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.hidden = true, 2200);
+    }
+    function fullPrompt(item) { return STYLE_PREFIX + item.scene; }
+    function updateProgress() {
+      const c = ITEMS.filter(x => doneMap[x.n]).length;
+      document.getElementById("progText").textContent = `${c} / ${ITEMS.length}`;
+      document.getElementById("progFill").style.width = `${(c / ITEMS.length) * 100}%`;
+    }
+
+    function downloadResizedJpg(imgFile, targetFilename, onDone) {
+      const img = new Image();
+      img.onload = () => {
+        const W = 1280, H = 720;
+        const canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FAF8F3";
+        ctx.fillRect(0, 0, W, H);
+        // Center cover crop to 16:9
+        const scale = Math.max(W / img.width, H / img.height);
+        const dw = img.width * scale, dh = img.height * scale;
+        ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        canvas.toBlob(blob => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = targetFilename;
+          a.click();
+          toast(`Downloaded ${targetFilename}!`);
+          if (onDone) onDone();
+        }, "image/jpeg", 0.9);
+      };
+      img.src = URL.createObjectURL(imgFile);
+    }
+
+    function render() {
+      updateProgress();
+      const grid = document.getElementById("cardsGrid");
+      const list = ITEMS.filter(it => {
+        if (currentFilter === "all") return true;
+        if (currentFilter === "todo") return !doneMap[it.n];
+        if (currentFilter === "done") return !!doneMap[it.n];
+        return it.folder === currentFilter;
+      });
+      grid.innerHTML = list.map(it => {
+        const isDone = !!doneMap[it.n];
+        const prev = previewURLs[it.n];
+        return `
+          <article class="card ${isDone ? "done" : ""}" data-n="${it.n}">
+            <div class="card-top">
+              <div class="num">${String(it.n).padStart(2, "0")}</div>
+              <div class="meta">
+                <span class="subj-tag">${it.subj}</span>
+                <h3>${it.title}</h3>
+                <div class="bn-sub">${it.author} · ${it.bn}</div>
+              </div>
+              <label class="done-chk" title="Mark as created & saved">
+                <input type="checkbox" ${isDone ? "checked" : ""} data-chk="${it.n}" /> Done
+              </label>
+            </div>
+
+            <div class="path-row">
+              <span title="${it.folder}/${it.file}">${it.folder}/<strong>${it.file}</strong></span>
+              <button class="mini-btn" data-copy-file="${it.file}">Copy Name</button>
+            </div>
+
+            <div class="prompt-box">${fullPrompt(it)}</div>
+
+            <div class="action-row">
+              <button class="btn-copy" data-copy-prompt="${it.n}">Copy Prompt</button>
+              <a class="btn-open-bing" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini ↗</a>
+              <a class="btn-open-bing" href="https://www.bing.com/images/create" target="_blank" rel="noopener">Bing ↗</a>
+            </div>
+
+            <div class="dropzone" data-drop="${it.n}">
+              ${prev ? `<img src="${prev}" alt="${it.title}" /><button class="dl-btn" data-dl="${it.n}">Download as ${it.file}</button>` : `Drop generated image here (or click) to preview &amp; auto-rename as <strong>${it.file}</strong>`}
+              <input type="file" accept="image/*" hidden data-pick="${it.n}" />
+            </div>
+          </article>
+        `;
+      }).join("") || `<p style="color:var(--ink-3)">No items in this filter.</p>`;
+
+      grid.querySelectorAll("[data-chk]").forEach(chk => {
+        chk.addEventListener("change", e => {
+          const n = Number(e.target.dataset.chk);
+          if (e.target.checked) doneMap[n] = true; else delete doneMap[n];
+          saveDone(); render();
+        });
+      });
+      grid.querySelectorAll("[data-copy-file]").forEach(b => {
+        b.addEventListener("click", () => {
+          navigator.clipboard.writeText(b.dataset.copyFile).then(() => toast("Copied filename: " + b.dataset.copyFile));
+        });
+      });
+      grid.querySelectorAll("[data-copy-prompt]").forEach(b => {
+        b.addEventListener("click", () => {
+          const it = ITEMS.find(x => x.n === Number(b.dataset.copyPrompt));
+          navigator.clipboard.writeText(fullPrompt(it)).then(() => {
+            b.textContent = "✓ Prompt Copied!";
+            b.classList.add("copied");
+            toast(`Copied prompt #${it.n} (${it.title})`);
+            setTimeout(() => { b.textContent = "Copy Prompt"; b.classList.remove("copied"); }, 1800);
+          });
+        });
+      });
+
+      const handleFile = (n, file) => {
+        if (!file || !file.type.startsWith("image/")) return;
+        const it = ITEMS.find(x => x.n === n);
+        previewURLs[n] = URL.createObjectURL(file);
+        window["_file_" + n] = file;
+        doneMap[n] = true;
+        saveDone();
+        render();
+        toast(`Preview ready! Click "Download as ${it.file}"`);
+      };
+
+      grid.querySelectorAll("[data-drop]").forEach(dz => {
+        const n = Number(dz.dataset.drop);
+        const inp = dz.querySelector("[data-pick]");
+        dz.addEventListener("click", e => {
+          if (e.target.closest("[data-dl]")) return;
+          inp.click();
+        });
+        inp.addEventListener("change", e => handleFile(n, e.target.files?.[0]));
+        dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+        dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+        dz.addEventListener("drop", e => {
+          e.preventDefault(); dz.classList.remove("dragover");
+          handleFile(n, e.dataTransfer.files?.[0]);
+        });
+      });
+      grid.querySelectorAll("[data-dl]").forEach(b => {
+        b.addEventListener("click", e => {
+          e.stopPropagation();
+          const n = Number(b.dataset.dl);
+          const it = ITEMS.find(x => x.n === n);
+          const file = window["_file_" + n];
+          if (file) downloadResizedJpg(file, it.file);
+        });
+      });
+    }
+
+    document.querySelectorAll("[data-hex]").forEach(b => {
+      b.addEventListener("click", () => {
+        navigator.clipboard.writeText(b.dataset.hex).then(() => toast("Copied color " + b.dataset.hex));
+      });
+    });
+    document.querySelectorAll("#filterPills .pill").forEach(p => {
+      p.addEventListener("click", () => {
+        currentFilter = p.dataset.f;
+        document.querySelectorAll("#filterPills .pill").forEach(x => x.classList.toggle("active", x === p));
+        render();
+      });
+    });
+    document.getElementById("btnCopyAll").addEventListener("click", () => {
+      const txt = ITEMS.map(it => `#${String(it.n).padStart(2,"0")} | ${it.folder}/${it.file} | ${it.title}\n${fullPrompt(it)}`).join("\n\n");
+      navigator.clipboard.writeText(txt).then(() => toast("Copied all 18 prompts to clipboard!"));
+    });
+    document.getElementById("btnResetChecks").addEventListener("click", () => {
+      doneMap = {}; saveDone(); render(); toast("Checkmarks cleared.");
+    });
+
+    render();
+  </script>
+</body>
+</html>
