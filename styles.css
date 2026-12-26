@@ -1003,8 +1003,9 @@ html[data-theme="dark"] .srs-visual-img { filter: brightness(0.9) contrast(1.03)
   box-shadow: var(--shadow-md);
 }
 .srs-goal-left { flex: 1; min-width: 240px; }
-.srs-goal-left strong { font-size: 20px; display: block; line-height: 1.2; }
-.srs-goal-left span { font-size: 13px; opacity: 0.9; }
+.srs-goal-left > strong { font-size: 20px; display: block; line-height: 1.2; margin-bottom: 4px; }
+.srs-goal-left > span { font-size: 13px; opacity: 0.92; display: block; }
+.srs-goal-left > span strong { font-size: inherit; display: inline; font-weight: 700; }
 .srs-goal-bar {
   height: 9px; border-radius: 99px; background: rgba(255,255,255,0.22);
   overflow: hidden; margin-top: 10px; max-width: 420px;
