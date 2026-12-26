@@ -163,6 +163,7 @@
       chapterPending.delete(slug);
     }
   };
+  const CACHE_VER = "20261226";
   function loadChapter(slug) {
     if (chapterCache.has(slug)) return Promise.resolve(chapterCache.get(slug));
     return new Promise((resolve, reject) => {
@@ -170,7 +171,7 @@
       arr.push({ resolve, reject });
       chapterPending.set(slug, arr);
       if (arr.length === 1) {
-        injectScript(`data/chapters/${slug}.js`).catch((err) => {
+        injectScript(`data/chapters/${slug}.js?v=${CACHE_VER}`).catch((err) => {
           const w = chapterPending.get(slug) || [];
           chapterPending.delete(slug);
           w.forEach((fn) => fn.reject(err));
@@ -190,7 +191,7 @@
     if (!searchLoading) {
       searchLoading = new Promise((resolve, reject) => {
         searchResolvers.push(resolve);
-        injectScript("data/search_index.js").catch(reject);
+        injectScript(`data/search_index.js?v=${CACHE_VER}`).catch(reject);
       });
     }
     return searchLoading;
