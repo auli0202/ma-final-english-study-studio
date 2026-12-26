@@ -292,16 +292,41 @@
     ];
 
     const STORE_KEY = "ma_prompt_studio_done_v1";
-    let doneMap = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    let doneMap = {};
+    try { doneMap = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { doneMap = {}; }
     let currentFilter = "all";
     const previewURLs = {};
 
-    function saveDone() { localStorage.setItem(STORE_KEY, JSON.stringify(doneMap)); }
+    function saveDone() { try { localStorage.setItem(STORE_KEY, JSON.stringify(doneMap)); } catch {} }
     function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg; el.hidden = false;
       clearTimeout(window._tt);
-      window._tt = setTimeout(() => el.hidden = true, 2200);
+      window._tt = setTimeout(() => el.hidden = true, 2400);
+    }
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      return legacyCopy(text);
+    }
+    function legacyCopy(text) {
+      return new Promise((resolve, reject) => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          ta.style.top = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand("copy");
+          ta.remove();
+          ok ? resolve() : reject(new Error("copy failed"));
+        } catch (err) { reject(err); }
+      });
     }
     function fullPrompt(item) { return STYLE_PREFIX + item.scene; }
     function updateProgress() {
@@ -312,6 +337,7 @@
 
     function downloadResizedJpg(imgFile, targetFilename, onDone) {
       const img = new Image();
+      const objUrl = URL.createObjectURL(imgFile);
       img.onload = () => {
         const W = 1280, H = 720;
         const canvas = document.createElement("canvas");
@@ -319,20 +345,35 @@
         const ctx = canvas.getContext("2d");
         ctx.fillStyle = "#FAF8F3";
         ctx.fillRect(0, 0, W, H);
-        // Center cover crop to 16:9
         const scale = Math.max(W / img.width, H / img.height);
         const dw = img.width * scale, dh = img.height * scale;
         ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-        canvas.toBlob(blob => {
+        const trigger = (href, revoke) => {
           const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
+          a.href = href;
           a.download = targetFilename;
+          document.body.appendChild(a);
           a.click();
+          a.remove();
+          if (revoke) setTimeout(() => URL.revokeObjectURL(href), 1500);
           toast(`Downloaded ${targetFilename}!`);
           if (onDone) onDone();
-        }, "image/jpeg", 0.9);
+        };
+        if (canvas.toBlob) {
+          canvas.toBlob(blob => {
+            if (blob) trigger(URL.createObjectURL(blob), true);
+            else trigger(canvas.toDataURL("image/jpeg", 0.9), false);
+          }, "image/jpeg", 0.9);
+        } else {
+          trigger(canvas.toDataURL("image/jpeg", 0.9), false);
+        }
+        URL.revokeObjectURL(objUrl);
       };
-      img.src = URL.createObjectURL(imgFile);
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        toast("Could not read image file.");
+      };
+      img.src = objUrl;
     }
 
     function render() {
@@ -391,17 +432,21 @@
       });
       grid.querySelectorAll("[data-copy-file]").forEach(b => {
         b.addEventListener("click", () => {
-          navigator.clipboard.writeText(b.dataset.copyFile).then(() => toast("Copied filename: " + b.dataset.copyFile));
+          copyText(b.dataset.copyFile)
+            .then(() => toast("Copied filename: " + b.dataset.copyFile))
+            .catch(() => toast("Select and copy: " + b.dataset.copyFile));
         });
       });
       grid.querySelectorAll("[data-copy-prompt]").forEach(b => {
         b.addEventListener("click", () => {
           const it = ITEMS.find(x => x.n === Number(b.dataset.copyPrompt));
-          navigator.clipboard.writeText(fullPrompt(it)).then(() => {
+          copyText(fullPrompt(it)).then(() => {
             b.textContent = "✓ Prompt Copied!";
             b.classList.add("copied");
             toast(`Copied prompt #${it.n} (${it.title})`);
             setTimeout(() => { b.textContent = "Copy Prompt"; b.classList.remove("copied"); }, 1800);
+          }).catch(() => {
+            toast("Could not auto-copy — please select text inside the box.");
           });
         });
       });
@@ -445,7 +490,9 @@
 
     document.querySelectorAll("[data-hex]").forEach(b => {
       b.addEventListener("click", () => {
-        navigator.clipboard.writeText(b.dataset.hex).then(() => toast("Copied color " + b.dataset.hex));
+        copyText(b.dataset.hex)
+          .then(() => toast("Copied color " + b.dataset.hex))
+          .catch(() => toast(b.dataset.hex));
       });
     });
     document.querySelectorAll("#filterPills .pill").forEach(p => {
@@ -457,7 +504,9 @@
     });
     document.getElementById("btnCopyAll").addEventListener("click", () => {
       const txt = ITEMS.map(it => `#${String(it.n).padStart(2,"0")} | ${it.folder}/${it.file} | ${it.title}\n${fullPrompt(it)}`).join("\n\n");
-      navigator.clipboard.writeText(txt).then(() => toast("Copied all 18 prompts to clipboard!"));
+      copyText(txt)
+        .then(() => toast("Copied all 18 prompts to clipboard!"))
+        .catch(() => toast("Could not auto-copy — try individual prompt boxes."));
     });
     document.getElementById("btnResetChecks").addEventListener("click", () => {
       doneMap = {}; saveDone(); render(); toast("Checkmarks cleared.");
