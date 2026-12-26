@@ -1034,8 +1034,20 @@ mark.ex-word {
 .srs-stage-review { background: var(--accent-soft); color: var(--accent-ink); }
 .srs-stage-mastered { background: #DCFCE7; color: #166534; }
 html[data-theme="dark"] .srs-stage-mastered { background: rgba(34,197,94,0.18); color: #86EFAC; }
+.srs-word-row {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 8px 0 4px; max-width: 100%; flex-wrap: wrap;
+}
+.srs-speak-icon {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--border-strong); background: var(--bg-soft);
+  color: var(--primary); font-size: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: 150ms ease;
+}
+.srs-speak-icon:hover { background: var(--primary-soft); border-color: var(--primary); transform: scale(1.06); }
 .srs-answer-box {
-  margin-top: 18px; padding-top: 18px; border-top: 1.5px dashed var(--border-strong);
+  margin-top: 14px; padding-top: 14px; border-top: 1.5px dashed var(--border-strong);
 }
 .srs-grade-row {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px;

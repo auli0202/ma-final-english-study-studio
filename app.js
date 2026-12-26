@@ -177,7 +177,7 @@
       chapterPending.delete(slug);
     }
   };
-  const CACHE_VER = "20261226-ex";
+  const CACHE_VER = "20261226-min";
   function loadChapter(slug) {
     if (chapterCache.has(slug)) return Promise.resolve(chapterCache.get(slug));
     return new Promise((resolve, reject) => {
@@ -1439,11 +1439,13 @@
                 </span>
               </div>
               <div class="mini-progress" style="height:6px;margin-bottom:22px"><span style="width:${Math.round((srsSessionStats.done / Math.max(1, srsSessionStats.done + srsQueue.length)) * 100)}%"></span></div>
-              <div class="fc-word" style="font-size:clamp(34px,5vw,48px);margin:10px 0 12px">${esc(curSrs.w)}</div>
-              <button type="button" class="btn-secondary" id="srsSpeak">🔊 Pronounce</button>
+              <div class="srs-word-row">
+                <span class="fc-word" style="font-size:clamp(34px,5vw,48px);margin:0">${esc(curSrs.w)}</span>
+                <button type="button" class="srs-speak-icon" id="srsSpeak" title="Pronounce" aria-label="Pronounce">🔊</button>
+              </div>
 
               ${!srsReveal ? `
-                <div style="margin-top:22px">
+                <div style="margin-top:20px">
                   <button type="button" class="btn-primary" id="btnSrsReveal" style="padding:11px 24px;font-size:14.5px">Show Answer · অর্থ দেখুন</button>
                 </div>
               ` : `
