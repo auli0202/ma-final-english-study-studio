@@ -945,47 +945,40 @@ mark.user-hl-pink { background: var(--hl-pink); color: inherit; border-radius: 3
 }
 .vocab-search-in:focus { border-color: var(--primary); background: var(--bg-elev); }
 .vocab-list-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;
-  margin-top: 8px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px;
+  margin-top: 10px;
 }
 .vword-card {
-  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
-  padding: 14px 16px; display: flex; flex-direction: column; gap: 7px;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 15px;
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
   box-shadow: var(--shadow-sm); transition: border-color 160ms ease, transform 160ms ease;
 }
 .vword-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
 .vword-card.is-mastered { border-left: 4px solid var(--accent); }
 .vword-card.is-fav { border-top: 3px solid var(--gold); }
 .vword-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.vword-title { margin: 0; font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--primary); line-height: 1.2; }
+.vword-title {
+  margin: 0; font-family: var(--font-serif); font-size: 22px; font-weight: 700;
+  color: var(--primary); line-height: 1.25; letter-spacing: -0.01em;
+}
 .vword-actions { display: flex; gap: 3px; flex-shrink: 0; }
-.vword-en { font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
+.vword-en { font-size: 15px; color: var(--ink-2); font-weight: 500; line-height: 1.5; }
+.vword-en strong { color: var(--ink); font-weight: 600; }
 .vword-bn-pill {
   display: inline-block; align-self: flex-start;
-  padding: 3px 10px; border-radius: 8px;
+  padding: 4px 12px; border-radius: 9px;
   background: var(--accent-soft); color: var(--accent-ink);
-  font-family: var(--font-bn); font-size: 14px; font-weight: 600; line-height: 1.45;
+  font-family: var(--font-bn); font-size: 16px; font-weight: 600; line-height: 1.55;
 }
-.vword-bn-group { display: flex; flex-wrap: wrap; gap: 5px; }
-.vword-thumb {
-  width: 100%; height: 86px; object-fit: cover; border-radius: 9px;
-  border: 1px solid var(--border); background: #F5F1E6;
-}
-.srs-visual-img {
-  width: 100%; max-width: 340px; aspect-ratio: 16/9; object-fit: cover;
-  border-radius: 12px; border: 1px solid var(--border); margin: 8px auto 12px;
-  background: #F5F1E6; box-shadow: var(--shadow-sm);
-}
-html[data-theme="dark"] .vword-thumb,
-html[data-theme="dark"] .srs-visual-img { filter: brightness(0.9) contrast(1.03); }
+.vword-bn-group { display: flex; flex-wrap: wrap; gap: 7px; }
 .vword-tip {
-  font-size: 12px; color: var(--ink-2); background: var(--bg-soft);
-  padding: 7px 10px; border-radius: 8px; border-left: 3px solid var(--gold); line-height: 1.45;
+  font-size: 13.5px; color: var(--ink-2); background: var(--bg-soft);
+  padding: 9px 12px; border-radius: 9px; border-left: 3px solid var(--gold); line-height: 1.58;
 }
 .vword-foot {
-  margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--border);
+  margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--border);
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  font-size: 11.5px; color: var(--ink-3);
+  font-size: 12.5px; color: var(--ink-3);
 }
 .vword-foot a { color: var(--primary); font-weight: 600; }
 .vword-foot a:hover { text-decoration: underline; }
@@ -1013,10 +1006,13 @@ html[data-theme="dark"] .srs-visual-img { filter: brightness(0.9) contrast(1.03)
 .srs-goal-bar > span { display: block; height: 100%; background: #FBBF24; border-radius: 99px; transition: width 280ms ease; }
 .srs-goal-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .srs-learn-card {
-  max-width: 680px; margin: 14px auto;
+  max-width: 680px; margin: 16px auto;
   background: var(--bg-elev); border: 1.5px solid var(--border);
-  border-radius: 20px; padding: 26px 28px; box-shadow: var(--shadow-md); text-align: center;
+  border-radius: 20px; padding: 30px 30px; box-shadow: var(--shadow-md); text-align: center;
 }
+.srs-learn-card .fc-en, .fc-back .fc-en { font-size: 20px; line-height: 1.45; margin-bottom: 10px; }
+.srs-learn-card .vword-bn-pill, .fc-back .vword-bn-pill { font-size: 18px; padding: 5px 15px; }
+.srs-learn-card .vword-tip, .fc-back .vword-tip { font-size: 14px; }
 .srs-session-meta {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   font-size: 12px; font-weight: 700; color: var(--ink-3); margin-bottom: 10px;

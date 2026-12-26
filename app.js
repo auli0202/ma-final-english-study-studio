@@ -80,7 +80,8 @@
   let vocabIdx = 0;
   let vocabFlipped = false;
   let srsQueue = [];
-  let srsReveal = false;
+  let srsHistory = [];
+  let srsReveal = true;
   let srsSessionStats = { done: 0, good: 0, again: 0, total: 0, finished: false };
   let quizState = { score: 0, total: 0, streak: 0, bestStreak: 0, current: null, answered: false, options: [], lastCorrect: null };
 
@@ -176,7 +177,7 @@
       chapterPending.delete(slug);
     }
   };
-  const CACHE_VER = "20261226-srs";
+  const CACHE_VER = "20261226-clean2";
   function loadChapter(slug) {
     if (chapterCache.has(slug)) return Promise.resolve(chapterCache.get(slug));
     return new Promise((resolve, reject) => {
@@ -1202,12 +1203,9 @@
     // Starred words first among new words
     newWords.sort((a, b) => (state.vocabStarred[b.w.toLowerCase()] ? 1 : 0) - (state.vocabStarred[a.w.toLowerCase()] ? 1 : 0));
     srsQueue = dueWords.concat(newWords).slice(0, roundSize);
-    srsReveal = false;
+    srsHistory = [];
+    srsReveal = true;
     srsSessionStats = { done: 0, good: 0, again: 0, total: srsQueue.length, finished: srsQueue.length === 0 };
-  }
-
-  function getChapterImg(slug) {
-    return getChapterMeta(slug)?.illustration || "";
   }
 
   function renderBnSynPills(v, centered = false) {
@@ -1437,31 +1435,42 @@
             <div class="srs-learn-card">
               <div class="srs-session-meta">
                 <span class="srs-stage-pill ${stageCls}">${stageLbl}</span>
-                <span>Session: ${srsSessionStats.done} done · ${srsQueue.length} left</span>
+                <span style="display:flex;align-items:center;gap:10px">
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;cursor:pointer;color:var(--ink-2)">
+                    <input type="checkbox" id="chkSrsHide" ${!srsReveal ? "checked" : ""} /> Quiz mode
+                  </label>
+                  <span>${srsSessionStats.done} done · ${srsQueue.length} left</span>
+                </span>
               </div>
               <div class="mini-progress" style="height:6px;margin-bottom:22px"><span style="width:${Math.round((srsSessionStats.done / Math.max(1, srsSessionStats.done + srsQueue.length)) * 100)}%"></span></div>
               <div class="fc-kicker">${esc(curSrs.ct)}</div>
-              ${getChapterImg(curSrs.c) ? `<img class="srs-visual-img" src="${esc(getChapterImg(curSrs.c))}" alt="${esc(curSrs.ct)}" />` : ""}
-              <div class="fc-word" style="font-size:clamp(30px,5vw,44px);margin:6px 0 12px">${esc(curSrs.w)}</div>
+              <div class="fc-word" style="font-size:clamp(34px,5vw,48px);margin:6px 0 12px">${esc(curSrs.w)}</div>
               <button type="button" class="btn-secondary" id="srsSpeak">🔊 Pronounce</button>
 
               ${!srsReveal ? `
-                <div style="margin-top:26px">
-                  <button type="button" class="btn-primary" id="btnSrsReveal" style="padding:12px 26px;font-size:14.5px">Show Answer · অর্থ দেখুন</button>
+                <div style="margin-top:22px">
+                  <button type="button" class="btn-primary" id="btnSrsReveal" style="padding:11px 24px;font-size:14.5px">Show Answer · অর্থ দেখুন</button>
                 </div>
               ` : `
                 <div class="srs-answer-box">
                   <div class="fc-en">${esc(curSrs.e)}</div>
                   ${renderBnSynPills(curSrs, true)}
-                  <div class="vword-tip" style="max-width:480px;margin:8px auto 0">${vocabMemoryTip(curSrs)}</div>
-                  <div class="srs-grade-row">
-                    <button type="button" class="srs-grade-btn sg-again" data-grade="again">Again<small>আবার দেখব (Now)</small></button>
-                    <button type="button" class="srs-grade-btn sg-hard" data-grade="hard">Hard<small>কঠিন (1d)</small></button>
-                    <button type="button" class="srs-grade-btn sg-good" data-grade="good">Good<small>মনে ছিল (${SRS_DAYS[Math.min(4, (curSrsMeta.box || 0) + 1)]}d)</small></button>
-                    <button type="button" class="srs-grade-btn sg-easy" data-grade="easy">Easy<small>খুব সহজ (${SRS_DAYS[Math.min(4, Math.max((curSrsMeta.box || 0) + 2, 3))]}d)</small></button>
-                  </div>
+                  <div class="vword-tip" style="max-width:520px;margin:12px auto 0">${vocabMemoryTip(curSrs)}</div>
                 </div>
               `}
+
+              <div class="srs-grade-row">
+                <button type="button" class="srs-grade-btn sg-again" data-grade="again">Again<small>আবার দেখব</small></button>
+                <button type="button" class="srs-grade-btn sg-hard" data-grade="hard">Hard<small>কঠিন (1d)</small></button>
+                <button type="button" class="srs-grade-btn sg-good" data-grade="good">Good<small>মনে ছিল (${SRS_DAYS[Math.min(4, (curSrsMeta.box || 0) + 1)]}d)</small></button>
+                <button type="button" class="srs-grade-btn sg-easy" data-grade="easy">Easy<small>খুব সহজ (${SRS_DAYS[Math.min(4, Math.max((curSrsMeta.box || 0) + 2, 3))]}d)</small></button>
+              </div>
+
+              <div class="fc-actions" style="margin-top:16px;justify-content:space-between">
+                <button type="button" class="btn-secondary" id="btnSrsPrev" ${srsHistory.length ? "" : "disabled"}>← Previous</button>
+                <a class="btn-secondary" href="#/read/${esc(curSrs.c)}">Open Chapter</a>
+                <button type="button" class="btn-primary" id="btnSrsNext">Next Word →</button>
+              </div>
             </div>
           ` : `
             <div class="srs-learn-card">
@@ -1483,7 +1492,6 @@
               const box = state.vocabSrs[k]?.box || 0;
               return `
                 <article class="vword-card ${isM ? "is-mastered" : ""} ${isS ? "is-fav" : ""}" data-vk="${esc(k)}" data-vw="${esc(v.w)}">
-                  ${getChapterImg(v.c) ? `<img class="vword-thumb" src="${esc(getChapterImg(v.c))}" alt="${esc(v.ct)}" loading="lazy" />` : ""}
                   <div class="vword-top">
                     <h3 class="vword-title">${esc(v.w)}</h3>
                     <div class="vword-actions">
@@ -1521,7 +1529,6 @@
               </div>
               <div class="fc-face fc-back">
                 <span class="fc-kicker">Simple English &amp; বাংলা প্রতিশব্দসমূহ</span>
-                ${getChapterImg(card.c) ? `<img class="srs-visual-img" style="max-width:220px;margin:2px auto 8px" src="${esc(getChapterImg(card.c))}" alt="${esc(card.ct)}" />` : ""}
                 <div class="fc-en">${esc(card.e)}</div>
                 ${renderBnSynPills(card, true)}
                 <div class="vword-tip" style="max-width:460px;margin:6px auto 10px">${vocabMemoryTip(card)}</div>
@@ -1584,11 +1591,29 @@
     // SRS Learn Session bindings
     document.getElementById("srsSpeak")?.addEventListener("click", () => toggleSpeak("srs", curSrs.w, null));
     document.getElementById("btnSrsReveal")?.addEventListener("click", () => { srsReveal = true; drawVocabStudio(); });
+    document.getElementById("chkSrsHide")?.addEventListener("change", (e) => { srsReveal = !e.target.checked; drawVocabStudio(); });
+    document.getElementById("btnSrsPrev")?.addEventListener("click", () => {
+      if (!srsHistory.length) return;
+      const prev = srsHistory.pop();
+      srsQueue.unshift(prev);
+      drawVocabStudio();
+    });
+    document.getElementById("btnSrsNext")?.addEventListener("click", () => {
+      const item = srsQueue.shift();
+      if (!item) return;
+      srsHistory.push(item);
+      gradeSrsWord(item.w, "good"); // Counts as learned & updates Daily Goal, Streak & Progress!
+      srsSessionStats.done++;
+      srsSessionStats.good++;
+      if (srsQueue.length === 0) srsSessionStats.finished = true;
+      drawVocabStudio();
+    });
     document.querySelectorAll("[data-grade]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const grade = btn.dataset.grade;
         const item = srsQueue.shift();
         if (!item) return;
+        srsHistory.push(item);
         gradeSrsWord(item.w, grade);
         srsSessionStats.done++;
         if (grade === "again") {
@@ -1597,7 +1622,6 @@
         } else {
           srsSessionStats.good++;
         }
-        srsReveal = false;
         if (srsQueue.length === 0) srsSessionStats.finished = true;
         drawVocabStudio();
       });
