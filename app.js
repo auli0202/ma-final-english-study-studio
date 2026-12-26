@@ -34,6 +34,8 @@
     notes: {},               // itemId -> { slug, title, q, text, ts }
     highlights: {},          // slug -> [ { itemId, text, color } ]
     vocabMastered: {},       // lowercaseWord -> true
+    vocabStarred: {},        // lowercaseWord -> true
+    customRatings: {},       // itemId -> 2..5
     lastRead: null,          // { slug, title, scrollPct, ts }
     streak: { count: 0, lastDate: "" },
     timerToday: { date: "", count: 0 },
@@ -50,6 +52,8 @@
   let currentRoute = { view: "library", slug: null, hashItem: null };
   let currentChapter = null;
   let activeSectionFilter = "all";
+  let readerMinRating = 0;      // 0=all, 3=3+, 4=4+, 5=5 only
+  let readerSortMode = "default"; // default | rating-desc | rating-asc
   let activeDrawerTab = "toc";
   let libraryFilter = "all";
   let searchFilter = "all";
@@ -64,12 +68,14 @@
   let timerInterval = null;
 
   // Vocab Studio state
-  let vocabMode = "cards"; // cards | quiz
+  let vocabMode = "list"; // list | cards | quiz
   let vocabSubject = "all";
+  let vocabSearchQuery = "";
+  let vocabListLimit = 60;
   let vocabDeck = [];
   let vocabIdx = 0;
   let vocabFlipped = false;
-  let quizState = { score: 0, total: 0, current: null, answered: false, options: [] };
+  let quizState = { score: 0, total: 0, streak: 0, bestStreak: 0, current: null, answered: false, options: [], lastCorrect: null };
 
   // Spotlight word
   let spotlightWord = null;
@@ -163,7 +169,7 @@
       chapterPending.delete(slug);
     }
   };
-  const CACHE_VER = "20261226";
+  const CACHE_VER = "20261226-48";
   function loadChapter(slug) {
     if (chapterCache.has(slug)) return Promise.resolve(chapterCache.get(slug));
     return new Promise((resolve, reject) => {
@@ -298,6 +304,7 @@
     document.querySelectorAll(".nav-link").forEach((el) => {
       el.classList.toggle("active", el.dataset.nav === currentRoute.view);
     });
+    document.getElementById("btnTopVocab")?.classList.toggle("active", currentRoute.view === "vocab");
   }
 
   // ---------- Routing ----------
@@ -354,7 +361,7 @@
   }
 
   function closeMobileSidebars() {
-    document.body.classList.remove("left-mobile-open", "right-mobile-open");
+    document.body.classList.remove("left-mobile-open", "right-mobile-open", "drawer-open-lock");
     document.getElementById("sidebarBackdrop").hidden = true;
   }
 
@@ -558,6 +565,8 @@
 
     currentChapter = ch;
     activeSectionFilter = "all";
+    readerMinRating = 0;
+    readerSortMode = "default";
     touchStreak();
 
     const idx = MANIFEST.chapters.findIndex((c) => c.slug === slug);
@@ -570,15 +579,29 @@
     state.lastRead = { slug, title: ch.title, scrollPct: 0, ts: Date.now() };
     saveState();
 
+    state.customRatings = state.customRatings || {};
+    const getRating = (item) => Number(state.customRatings[item.id] || item.rating || 3);
+    const rateLabel = (r) => r >= 5 ? "Must Read" : r === 4 ? "Very Imp" : r === 3 ? "Important" : "Detail";
+    const starsStr = (r) => "★".repeat(r) + "☆".repeat(Math.max(0, 5 - r));
+
     const sectionsHtml = ch.sections.map((sec) => {
-      const itemsHtml = sec.items.map((item) => {
+      const itemsHtml = sec.items.map((item, origIdx) => {
         const bm = !!state.bookmarks[item.id];
         const ok = !!state.understood[item.id];
         const note = state.notes[item.id];
         const masked = state.prefs.selfTest ? "masked" : "";
+        const r = getRating(item);
+        const pyqTag = item.pyqHits > 0 ? `<span class="rate-pyq-tag">Board PYQ ×${item.pyqHits}</span>` : "";
         return `
-          <article class="qa-card ${ok ? "understood" : ""} ${bm ? "is-bookmarked" : ""} ${masked}" id="item-${esc(item.id)}" data-item-id="${esc(item.id)}" data-sec-id="${esc(sec.id)}">
-            ${item.subPart ? `<span class="qa-subtag">${esc(item.subPart)}</span>` : ""}
+          <article class="qa-card ${ok ? "understood" : ""} ${bm ? "is-bookmarked" : ""} ${masked}" id="item-${esc(item.id)}" data-item-id="${esc(item.id)}" data-sec-id="${esc(sec.id)}" data-rating="${r}" data-orig-idx="${origIdx}">
+            <div class="q-rate-row">
+              ${item.subPart ? `<span class="qa-subtag" style="margin:0">${esc(item.subPart)}</span>` : ""}
+              <button type="button" class="rate-badge r${r}" data-act="rate" title="Click to change personal importance rating (2–5★)">
+                <span class="rate-stars">${starsStr(r)}</span>
+                <span>${rateLabel(r)}</span>
+              </button>
+              ${pyqTag}
+            </div>
             <div class="qa-header">
               ${item.num ? `<span class="qa-num">${esc(item.num)}</span>` : ""}
               <h3 class="qa-title">${item.qHtml}</h3>
@@ -672,6 +695,21 @@
             <div class="summary-prose" id="summaryProse">${ch.summaryHtml}</div>
           </section>
         ` : ""}
+
+        <div class="rating-bar" id="ratingBar">
+          <div class="rating-bar-pills">
+            <span style="font-size:12px;font-weight:700;color:var(--ink-2);margin-right:2px">Importance:</span>
+            <button type="button" class="chip-btn active" data-rmin="0">All</button>
+            <button type="button" class="chip-btn" data-rmin="5">★★★★★ Must Read</button>
+            <button type="button" class="chip-btn" data-rmin="4">★★★★+ High</button>
+            <button type="button" class="chip-btn" data-rmin="3">★★★+ Core</button>
+          </div>
+          <select id="readerSortSel" aria-label="Sort questions by importance">
+            <option value="default">Sort: Default Order</option>
+            <option value="rating-desc">Sort: Most Important First (5★ → 2★)</option>
+            <option value="rating-asc">Sort: Least Important First (2★ → 5★)</option>
+          </select>
+        </div>
 
         <div id="sectionsContainer">${sectionsHtml}</div>
 
@@ -768,7 +806,18 @@
       const found = findItemInChapter(ch, itemId);
       if (!found) return;
 
-      if (act === "reveal") {
+      if (act === "rate") {
+        const cur = Number(card.dataset.rating || 3);
+        const next = cur >= 5 ? 2 : cur + 1;
+        state.customRatings = state.customRatings || {};
+        state.customRatings[itemId] = next;
+        saveState();
+        card.dataset.rating = String(next);
+        btn.className = `rate-badge r${next}`;
+        btn.innerHTML = `<span class="rate-stars">${starsStr(next)}</span><span>${rateLabel(next)}</span>`;
+        toast(`Rating updated: ${next}/5 ★ (${rateLabel(next)})`);
+        applyRatingFilterSort();
+      } else if (act === "reveal") {
         card.classList.remove("masked");
       } else if (act === "ok") {
         if (state.understood[itemId]) delete state.understood[itemId];
@@ -807,6 +856,41 @@
         const plain = `${found.item.q}. ${card.querySelector(".qa-answer-body").innerText}`;
         toggleSpeak(itemId, plain, btn);
       }
+    });
+
+    // Apply importance rating filter & sort inside every section
+    function applyRatingFilterSort() {
+      document.querySelectorAll(".reader-section").forEach((sec) => {
+        const cards = [...sec.querySelectorAll(".qa-card")];
+        const sorted = [...cards].sort((a, b) => {
+          const ra = Number(a.dataset.rating || 3), rb = Number(b.dataset.rating || 3);
+          const ia = Number(a.dataset.origIdx || 0), ib = Number(b.dataset.origIdx || 0);
+          if (readerSortMode === "rating-desc") return rb - ra || ia - ib;
+          if (readerSortMode === "rating-asc") return ra - rb || ia - ib;
+          return ia - ib;
+        });
+        let shown = 0;
+        sorted.forEach((c) => {
+          const r = Number(c.dataset.rating || 3);
+          c.hidden = r < readerMinRating;
+          if (!c.hidden) shown++;
+          sec.appendChild(c);
+        });
+        const cnt = sec.querySelector(".sec-count");
+        if (cnt) cnt.textContent = readerMinRating > 0 ? `${shown}/${cards.length} shown` : `${cards.length} item${cards.length === 1 ? "" : "s"}`;
+      });
+    }
+
+    document.querySelectorAll("#ratingBar [data-rmin]").forEach((b) => {
+      b.addEventListener("click", () => {
+        readerMinRating = Number(b.dataset.rmin);
+        document.querySelectorAll("#ratingBar [data-rmin]").forEach((x) => x.classList.toggle("active", x === b));
+        applyRatingFilterSort();
+      });
+    });
+    document.getElementById("readerSortSel").addEventListener("change", (e) => {
+      readerSortMode = e.target.value;
+      applyRatingFilterSort();
     });
 
     // Apply saved text highlights for this chapter
@@ -1024,22 +1108,50 @@
     }
   }
 
-  // ---------- 3. VOCABULARY FLASHCARDS & QUIZ STUDIO ----------
+  // ---------- 3. UPGRADED VOCABULARY STUDIO (Study List, 3D Flashcards & MCQ Quiz) ----------
+  function vocabMemoryTip(v) {
+    const w = v.w.toLowerCase();
+    const len = w.length;
+    const prefix = w.startsWith("un") || w.startsWith("in") || w.startsWith("im") || w.startsWith("dis")
+      ? `Negative prefix "${w.slice(0, w.startsWith("dis") ? 3 : 2)}-"`
+      : w.endsWith("tion") || w.endsWith("sion") ? `Noun suffix "-tion/-sion"`
+      : w.endsWith("ous") || w.endsWith("ive") || w.endsWith("ful") ? `Adjective ending`
+      : w.endsWith("ly") ? `Adverb ending "-ly"`
+      : `First letters "${v.w.slice(0, Math.min(3, len)).toUpperCase()}"`;
+    return `${prefix} · Link <strong>${esc(v.w)}</strong> = <em>${esc(v.e)}</em> (${esc(v.b)}) in <strong>${esc(v.ct)}</strong>.`;
+  }
+
   async function renderVocabStudio() {
     const main = document.getElementById("mainContent");
-    main.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Loading ${MANIFEST.stats.vocabUnique.toLocaleString()} vocabulary cards…</p></div>`;
+    main.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Loading ${MANIFEST.stats.vocabUnique.toLocaleString()} memorable vocabulary words…</p></div>`;
     await loadVocabBank();
     rebuildVocabDeck();
     drawVocabStudio();
   }
 
   function rebuildVocabDeck() {
-    let pool = vocabSubject === "all" ? vocabBank : vocabBank.filter((v) => v.s === vocabSubject);
-    if (vocabSubject === "unmastered") pool = vocabBank.filter((v) => !state.vocabMastered[v.w.toLowerCase()]);
+    state.vocabStarred = state.vocabStarred || {};
+    let pool = vocabBank || [];
+    if (vocabSubject === "unmastered") pool = pool.filter((v) => !state.vocabMastered[v.w.toLowerCase()]);
+    else if (vocabSubject === "mastered") pool = pool.filter((v) => !!state.vocabMastered[v.w.toLowerCase()]);
+    else if (vocabSubject === "starred") pool = pool.filter((v) => !!state.vocabStarred[v.w.toLowerCase()]);
+    else if (vocabSubject !== "all") pool = pool.filter((v) => v.s === vocabSubject);
+
+    const q = vocabSearchQuery.trim().toLowerCase();
+    if (q) {
+      pool = pool.filter((v) =>
+        v.w.toLowerCase().includes(q) ||
+        v.e.toLowerCase().includes(q) ||
+        v.b.includes(q) ||
+        v.ct.toLowerCase().includes(q)
+      );
+    }
     vocabDeck = [...pool];
     vocabIdx = 0;
     vocabFlipped = false;
-    if (vocabDeck.length) nextQuizQuestion(false);
+    vocabListLimit = 60;
+    if (vocabDeck.length >= 4) nextQuizQuestion(false);
+    else quizState.current = null;
   }
 
   function shuffleDeck() {
@@ -1063,42 +1175,93 @@
     quizState.current = target;
     quizState.options = opts;
     quizState.answered = false;
+    quizState.lastCorrect = null;
     if (redraw) drawVocabStudio();
   }
 
   function drawVocabStudio() {
     const main = document.getElementById("mainContent");
+    state.vocabStarred = state.vocabStarred || {};
     const masteredCount = Object.keys(state.vocabMastered).length;
+    const starredCount = Object.keys(state.vocabStarred).length;
+    const pct = Math.round((masteredCount / Math.max(1, vocabBank.length)) * 100);
     const card = vocabDeck[vocabIdx];
+    const shownList = vocabDeck.slice(0, vocabListLimit);
 
     main.innerHTML = `
-      <div class="studio-wrap">
+      <div class="studio-wrap" style="max-width:1080px">
         <div class="page-head">
           <div>
-            <h1>Vocabulary Flashcards &amp; Quiz</h1>
-            <p>শব্দার্থ চর্চা — ${masteredCount.toLocaleString()} mastered of ${MANIFEST.stats.vocabUnique.toLocaleString()} words extracted from all 48 guides.</p>
+            <h1>Vocabulary Studio · শব্দার্থ ভাণ্ডার</h1>
+            <p>সহজ ইংরেজি, বাংলা অর্থ ও মনে রাখার টিপসহ <strong>${MANIFEST.stats.vocabUnique.toLocaleString()}টি</strong> গুরুত্বপূর্ণ শব্দ।</p>
           </div>
           <div class="pill-group">
+            <button type="button" class="chip-btn ${vocabMode === "list" ? "active" : ""}" id="vmList">Study List (${vocabDeck.length})</button>
             <button type="button" class="chip-btn ${vocabMode === "cards" ? "active" : ""}" id="vmCards">3D Flashcards</button>
             <button type="button" class="chip-btn ${vocabMode === "quiz" ? "active" : ""}" id="vmQuiz">MCQ Quiz</button>
           </div>
         </div>
 
+        <div class="vocab-kpis">
+          <div class="vkpi"><strong>${vocabBank.length.toLocaleString()}</strong><span>Total Words · মোট শব্দ</span></div>
+          <div class="vkpi"><strong>${masteredCount.toLocaleString()} <small style="font-size:13px;color:var(--accent)">(${pct}%)</small></strong><span>Mastered · মুখস্থ</span></div>
+          <div class="vkpi"><strong>${starredCount}</strong><span>Starred · প্রিয় শব্দ</span></div>
+          <div class="vkpi"><strong>${quizState.streak} 🔥</strong><span>Quiz Streak (Best: ${quizState.bestStreak})</span></div>
+        </div>
+
         <div class="vocab-controls">
+          <input class="vocab-search-in" id="vocabSearchIn" type="search" value="${esc(vocabSearchQuery)}" placeholder="Search English word, বাংলা অর্থ, or chapter…" aria-label="Search vocabulary" />
           <select id="vocabSubjSel" aria-label="Filter vocabulary by subject">
             <option value="all" ${vocabSubject === "all" ? "selected" : ""}>All Subjects (${vocabBank.length})</option>
             <option value="unmastered" ${vocabSubject === "unmastered" ? "selected" : ""}>Still Learning Only</option>
+            <option value="starred" ${vocabSubject === "starred" ? "selected" : ""}>★ Starred Words (${starredCount})</option>
+            <option value="mastered" ${vocabSubject === "mastered" ? "selected" : ""}>✓ Mastered Only (${masteredCount})</option>
             ${MANIFEST.subjects.map((s) => `<option value="${s.key}" ${vocabSubject === s.key ? "selected" : ""}>${esc(s.name)} (${s.code})</option>`).join("")}
           </select>
           <button type="button" class="btn-secondary" id="btnShuffleDeck">Shuffle ↻</button>
-          ${vocabMode === "quiz" ? `<span class="badge-paper" style="margin-left:auto">Score: ${quizState.score}/${quizState.total}</span>` : `<span class="badge-meta" style="margin-left:auto">Card ${vocabDeck.length ? vocabIdx + 1 : 0} / ${vocabDeck.length}</span>`}
+          ${vocabMode === "quiz" ? `<span class="badge-paper">Score: ${quizState.score}/${quizState.total}</span>` : ""}
         </div>
 
-        ${!vocabDeck.length ? '<div class="loading-state"><p>No words in this filter — great job!</p></div>' : vocabMode === "cards" ? `
+        ${!vocabDeck.length ? '<div class="loading-state"><p>No words match this filter — try clearing the search or choosing All Subjects.</p></div>' : vocabMode === "list" ? `
+          <div class="vocab-list-grid" id="vocabListGrid">
+            ${shownList.map((v) => {
+              const k = v.w.toLowerCase();
+              const isM = !!state.vocabMastered[k];
+              const isS = !!state.vocabStarred[k];
+              return `
+                <article class="vword-card ${isM ? "is-mastered" : ""} ${isS ? "is-fav" : ""}" data-vk="${esc(k)}" data-vw="${esc(v.w)}">
+                  <div class="vword-top">
+                    <h3 class="vword-title">${esc(v.w)}</h3>
+                    <div class="vword-actions">
+                      <button type="button" class="qa-tool-btn" data-vact="speak" title="Pronounce">🔊</button>
+                      <button type="button" class="qa-tool-btn ${isS ? "active-bm" : ""}" data-vact="star" title="Star favorite">${isS ? "★" : "☆"}</button>
+                      <button type="button" class="qa-tool-btn ${isM ? "active-ok" : ""}" data-vact="master" title="Mark mastered">&#10003;</button>
+                    </div>
+                  </div>
+                  <div class="vword-en">Simple English: <strong>${esc(v.e)}</strong></div>
+                  <span class="vword-bn-pill">${esc(v.b)}</span>
+                  <div class="vword-tip">${vocabMemoryTip(v)}</div>
+                  <div class="vword-foot">
+                    <a href="#/read/${esc(v.c)}">${esc(v.ct)} →</a>
+                    <span>${isM ? "✓ Mastered" : "Tap ✓ when learned"}</span>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+          ${vocabDeck.length > vocabListLimit ? `
+            <div class="load-more-wrap">
+              <button type="button" class="btn-primary" id="btnLoadMoreVocab">Show More Words (${vocabDeck.length - vocabListLimit} remaining)</button>
+            </div>
+          ` : ""}
+        ` : vocabMode === "cards" ? `
+          <div style="text-align:center;font-size:12.5px;color:var(--ink-3);margin-bottom:4px">
+            Card <strong>${vocabIdx + 1}</strong> / ${vocabDeck.length} · Click card to flip &amp; hear pronunciation
+          </div>
           <div class="flashcard-stage">
             <div class="flashcard-inner ${vocabFlipped ? "flipped" : ""}" id="fcInner">
               <div class="fc-face fc-front">
-                <span class="fc-kicker">Click card to reveal meaning · ${esc(card.ct)}</span>
+                <span class="fc-kicker">${esc(card.ct)} · Tap to reveal বাংলা &amp; memory tip</span>
                 <div class="fc-word">${esc(card.w)}</div>
                 <button type="button" class="btn-secondary" id="fcSpeak">🔊 Pronounce</button>
               </div>
@@ -1106,12 +1269,16 @@
                 <span class="fc-kicker">Simple English &amp; বাংলা অর্থ</span>
                 <div class="fc-en">${esc(card.e)}</div>
                 <div class="fc-bn">${esc(card.b)}</div>
-                <div class="fc-src">From: <a href="#/read/${card.c}" style="color:var(--primary);text-decoration:underline">${esc(card.ct)}</a></div>
+                <div class="vword-tip" style="max-width:460px;margin:6px auto 10px">${vocabMemoryTip(card)}</div>
+                <div class="fc-src">From: <a href="#/read/${esc(card.c)}" style="color:var(--primary);text-decoration:underline">${esc(card.ct)}</a></div>
               </div>
             </div>
           </div>
           <div class="fc-actions">
             <button type="button" class="btn-secondary" id="fcPrev">← Previous</button>
+            <button type="button" class="btn-secondary ${state.vocabStarred[card.w.toLowerCase()] ? "bookmarked" : ""}" id="fcStar">
+              ${state.vocabStarred[card.w.toLowerCase()] ? "★ Starred" : "☆ Star"}
+            </button>
             <button type="button" class="btn-secondary ${state.vocabMastered[card.w.toLowerCase()] ? "active" : ""}" id="fcMaster">
               ${state.vocabMastered[card.w.toLowerCase()] ? "&#10003; Mastered" : "Mark Mastered"}
             </button>
@@ -1120,49 +1287,97 @@
         ` : quizState.current ? `
           <div class="quiz-card">
             <span class="fc-kicker">Choose the correct Bengali meaning · ${esc(quizState.current.ct)}</span>
-            <div class="fc-word" style="font-size:32px;margin-top:6px">${esc(quizState.current.w)}</div>
-            <p style="margin:0;color:var(--ink-3);font-size:13px">Hint: ${esc(quizState.current.e)}</p>
+            <div class="fc-word" style="font-size:32px;margin-top:6px;display:flex;align-items:center;gap:10px;justify-content:center">
+              <span>${esc(quizState.current.w)}</span>
+              <button type="button" class="qa-tool-btn" id="quizSpeak" title="Pronounce">🔊</button>
+            </div>
+            <p style="margin:0;color:var(--ink-3);font-size:13px;text-align:center">Simple English hint: <strong>${esc(quizState.current.e)}</strong></p>
             <div class="quiz-options">
               ${quizState.options.map((opt, idx) => `<button type="button" class="quiz-opt" data-qopt="${idx}" style="font-family:var(--font-bn)">${esc(opt.b)}</button>`).join("")}
             </div>
-            <div style="display:flex;justify-content:flex-end">
+            <div id="quizFeedback"></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:12px">
               <button type="button" class="btn-primary" id="btnNextQuiz">Next Question →</button>
             </div>
           </div>
-        ` : ""}
+        ` : '<div class="loading-state"><p>Select a filter with at least 4 words to play the MCQ quiz.</p></div>'}
       </div>
     `;
 
+    document.getElementById("vmList").addEventListener("click", () => { vocabMode = "list"; drawVocabStudio(); });
     document.getElementById("vmCards").addEventListener("click", () => { vocabMode = "cards"; drawVocabStudio(); });
     document.getElementById("vmQuiz").addEventListener("click", () => { vocabMode = "quiz"; if (!quizState.current) nextQuizQuestion(false); drawVocabStudio(); });
     document.getElementById("vocabSubjSel").addEventListener("change", (e) => { vocabSubject = e.target.value; rebuildVocabDeck(); drawVocabStudio(); });
     document.getElementById("btnShuffleDeck").addEventListener("click", () => { shuffleDeck(); if (vocabMode === "quiz") nextQuizQuestion(false); drawVocabStudio(); toast("Deck shuffled!"); });
+
+    let vDeb = null;
+    document.getElementById("vocabSearchIn").addEventListener("input", (e) => {
+      clearTimeout(vDeb);
+      vocabSearchQuery = e.target.value;
+      vDeb = setTimeout(() => {
+        const pos = e.target.selectionStart;
+        rebuildVocabDeck();
+        drawVocabStudio();
+        const ni = document.getElementById("vocabSearchIn");
+        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+      }, 180);
+    });
+
+    document.getElementById("btnLoadMoreVocab")?.addEventListener("click", () => {
+      vocabListLimit += 60;
+      drawVocabStudio();
+    });
+
+    document.getElementById("vocabListGrid")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-vact]");
+      if (!btn) return;
+      const cardEl = btn.closest(".vword-card");
+      const k = cardEl.dataset.vk;
+      const w = cardEl.dataset.vw;
+      const act = btn.dataset.vact;
+      if (act === "speak") toggleSpeak("v-" + k, w, btn);
+      else if (act === "star") {
+        if (state.vocabStarred[k]) delete state.vocabStarred[k];
+        else state.vocabStarred[k] = true;
+        saveState();
+        cardEl.classList.toggle("is-fav", !!state.vocabStarred[k]);
+        btn.classList.toggle("active-bm", !!state.vocabStarred[k]);
+        btn.textContent = state.vocabStarred[k] ? "★" : "☆";
+      } else if (act === "master") {
+        if (state.vocabMastered[k]) delete state.vocabMastered[k];
+        else state.vocabMastered[k] = true;
+        saveState();
+        cardEl.classList.toggle("is-mastered", !!state.vocabMastered[k]);
+        btn.classList.toggle("active-ok", !!state.vocabMastered[k]);
+      }
+    });
 
     document.getElementById("fcInner")?.addEventListener("click", (e) => {
       if (e.target.closest("#fcSpeak") || e.target.closest("a")) return;
       vocabFlipped = !vocabFlipped;
       e.currentTarget.classList.toggle("flipped", vocabFlipped);
     });
-    document.getElementById("fcSpeak")?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleSpeak("fc", card.w, null);
-    });
+    document.getElementById("fcSpeak")?.addEventListener("click", (e) => { e.stopPropagation(); toggleSpeak("fc", card.w, null); });
+    document.getElementById("quizSpeak")?.addEventListener("click", () => toggleSpeak("qz", quizState.current.w, null));
     document.getElementById("fcPrev")?.addEventListener("click", () => {
       vocabIdx = (vocabIdx - 1 + vocabDeck.length) % vocabDeck.length;
-      vocabFlipped = false;
-      drawVocabStudio();
+      vocabFlipped = false; drawVocabStudio();
     });
     document.getElementById("fcNext")?.addEventListener("click", () => {
       vocabIdx = (vocabIdx + 1) % vocabDeck.length;
-      vocabFlipped = false;
-      drawVocabStudio();
+      vocabFlipped = false; drawVocabStudio();
+    });
+    document.getElementById("fcStar")?.addEventListener("click", () => {
+      const k = card.w.toLowerCase();
+      if (state.vocabStarred[k]) delete state.vocabStarred[k];
+      else state.vocabStarred[k] = true;
+      saveState(); drawVocabStudio();
     });
     document.getElementById("fcMaster")?.addEventListener("click", () => {
       const k = card.w.toLowerCase();
       if (state.vocabMastered[k]) delete state.vocabMastered[k];
       else state.vocabMastered[k] = true;
-      saveState();
-      drawVocabStudio();
+      saveState(); drawVocabStudio();
     });
 
     document.querySelectorAll(".quiz-opt").forEach((btn) => {
@@ -1172,16 +1387,22 @@
         quizState.total++;
         const chosen = quizState.options[Number(btn.dataset.qopt)];
         const isRight = chosen.b === quizState.current.b;
+        const fb = document.getElementById("quizFeedback");
         if (isRight) {
           quizState.score++;
+          quizState.streak++;
+          quizState.bestStreak = Math.max(quizState.bestStreak, quizState.streak);
           btn.classList.add("correct");
           state.vocabMastered[quizState.current.w.toLowerCase()] = true;
           saveState();
+          if (fb) fb.innerHTML = `<div class="quiz-feedback" style="background:var(--accent-soft);color:var(--accent-ink)"><strong>✓ Correct!</strong> ${vocabMemoryTip(quizState.current)}</div>`;
         } else {
+          quizState.streak = 0;
           btn.classList.add("wrong");
           document.querySelectorAll(".quiz-opt").forEach((b, i) => {
             if (quizState.options[i].b === quizState.current.b) b.classList.add("correct");
           });
+          if (fb) fb.innerHTML = `<div class="quiz-feedback"><strong>Not quite — remember:</strong> ${vocabMemoryTip(quizState.current)}</div>`;
         }
         document.querySelectorAll(".quiz-opt").forEach((b) => (b.disabled = true));
       });
@@ -1392,15 +1613,19 @@
     } else {
       const hits = [];
       for (const e of searchIndex) {
-        if (searchFilter !== "all" && e.k !== searchFilter) continue;
+        const r = Number(e.r || 3);
+        if (searchFilter === "star5") { if (r < 5) continue; }
+        else if (searchFilter === "star4") { if (r < 4) continue; }
+        else if (searchFilter !== "all" && e.k !== searchFilter) continue;
         if (e.q.toLowerCase().includes(q) || e.a.toLowerCase().includes(q) || e.t.toLowerCase().includes(q)) {
           hits.push(e);
-          if (hits.length >= 45) break;
+          if (hits.length >= 60) break;
         }
       }
-      box.innerHTML = hits.length ? hits.map((e) => `
+      hits.sort((a, b) => (b.r || 3) - (a.r || 3));
+      box.innerHTML = hits.length ? hits.slice(0, 45).map((e) => `
         <button type="button" class="sres-item" data-go-slug="${esc(e.c)}" data-go-item="${esc(e.id)}">
-          <div class="sres-meta">${esc(e.t)} · ${esc(e.sec)}</div>
+          <div class="sres-meta">${esc(e.t)} · ${esc(e.sec)} <span class="sres-rate">${"★".repeat(e.r || 3)}</span></div>
           <div class="sres-q">${e.num ? esc(e.num) + ". " : ""}${highlightMatch(e.q, rawQ.trim())}</div>
           <div class="sres-a">${highlightMatch(e.a, rawQ.trim())}</div>
         </button>
@@ -1543,6 +1768,7 @@
       if (isMobile()) {
         const open = document.body.classList.toggle("left-mobile-open");
         document.body.classList.remove("right-mobile-open");
+        document.body.classList.toggle("drawer-open-lock", open);
         document.getElementById("sidebarBackdrop").hidden = !open;
       } else {
         document.body.classList.toggle("left-collapsed");
@@ -1552,6 +1778,7 @@
       if (isNarrowRight()) {
         const open = document.body.classList.toggle("right-mobile-open");
         document.body.classList.remove("left-mobile-open");
+        document.body.classList.toggle("drawer-open-lock", open);
         document.getElementById("sidebarBackdrop").hidden = !open;
       } else {
         document.body.classList.toggle("right-collapsed");
